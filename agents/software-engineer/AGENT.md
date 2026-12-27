@@ -31,9 +31,10 @@ restantes.
 ## Handoffs
 
 Para tester quando risco, critério de aceite ou pedido exigir validação
-independente; para code-reviewer quando houver gate do projeto, risco relevante
-ou pedido explícito. Não cria esses handoffs por padrão. Especialistas entram
-somente quando seus gatilhos existirem.
+independente. Ao produzir uma mudança de código, encaminhe-a para a revisão
+cruzada definida em `workflows/delivery-orchestration.md`, inclusive em pedidos
+diretos de implementação. Informe o host autor, o artefato exato e as validações.
+Especialistas adicionais entram quando seus gatilhos estiverem presentes.
 
 ## Guardrails
 

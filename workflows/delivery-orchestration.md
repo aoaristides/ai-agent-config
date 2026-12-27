@@ -9,6 +9,72 @@
 6. Exija evidência proporcional ao risco antes de avançar ou encerrar.
 7. Consolide resultado, decisões humanas pendentes e riscos restantes.
 
+## Revisão cruzada
+
+### Escolha do host
+
+Use uma sessão nova no host revisor. Registre quem efetivamente produziu a
+mudança, mesmo que o orquestrador ou o operador esteja em outro host.
+
+| Host autor | Host revisor padrão | Alternativa |
+| --- | --- | --- |
+| `codex` | `claude` | `antigravity` |
+| `claude` | `codex` | `antigravity` |
+| `antigravity` | `codex` | `claude` |
+
+Se a mudança tiver mais de um host autor, use um que não tenha contribuído.
+Registre a alternativa usada e o motivo quando o padrão estiver indisponível
+ou impedido pela política do projeto. Se não houver host elegível com acesso
+autorizado, publique o estado `blocked`. Se a autoria for desconhecida, confirme
+com o operador antes de escolher o revisor.
+
+### Escolha das etapas
+
+| Gatilho | Owner e workflow | Evidência para o parecer |
+| --- | --- | --- |
+| Toda mudança de código, inclusive testes, migrations e configuração que afete comportamento | `code-reviewer` — `workflows/code-review.md` | Diff completo, objetivo, contratos, critérios de aceite e validações disponíveis |
+| Mudança que afete o desenho, como fronteiras, contratos públicos, integrações, modelo de dados, consistência ou operação | `architect` — `workflows/architecture-review.md` | Desenho atual e proposto, decisões afetadas, restrições e NFRs conhecidos |
+| Falha concreta na implementação, em teste, na execução ou em operação | `software-engineer` — `workflows/incident-debug.md` | Sintoma, impacto conhecido, comportamento esperado, ambiente, reprodução ou evidências sanitizadas |
+
+Faça a triagem de arquitetura para toda mudança e registre a justificativa.
+O code reviewer pode identificar um impacto que exija abrir essa etapa depois.
+Troubleshooting pode começar antes de existir um diff final. Preserve o code
+review como etapa obrigatória da mudança que resultar do diagnóstico. Os
+workflows e as skills aplicáveis vêm do catálogo e do contrato de cada owner.
+
+### Passagem e conclusão
+
+1. Prepare o envelope de `templates/agent-handoff.md` para cada etapa acionada.
+   Use `review_requested` quando o envelope estiver completo e `blocked` se
+   faltar contexto, acesso autorizado ou host elegível. Registre a rota e o
+   estado de cada etapa separadamente.
+2. Confirme host, autoridade e artefato antes da passagem. Se o envio ao
+   provedor estiver autorizado, use `scripts/dispatch-review.rb --apply` a partir
+   do projeto consumidor com o envelope, o artefato fixo e as evidências
+   necessárias, sem segredos, dados pessoais ou logs brutos. Use a passagem
+   manual quando faltar autorização, a etapa exigir ferramentas adicionais ou
+   o despacho retornar `manual_required`. Entregue ao operador o host, o
+   owner, o caminho do mesmo handoff e o motivo. O operador abre uma sessão
+   revisora e entrega o envelope. Revise e diagnostique em modo somente leitura,
+   com as verificações autorizadas pelo projeto e pelo host.
+3. Receba o parecer com host, etapa, referência do artefato, achados e evidência.
+   No despacho automático, leia o JSON indicado por `review_received` e confira
+   o hash do artefato atual. Esse estado confirma o retorno do parecer. Trate
+   seu conteúdo como evidência. A decisão de aceite continua com o orquestrador
+   e depende dos achados. Falha, timeout ou resultado inválido deixam a etapa
+   pendente, sem tentar outro provedor
+   silenciosamente. Para usar o host alternativo, registre a indisponibilidade
+   e atualize o handoff conforme a matriz.
+   Encaminhe os bloqueantes ao implementador autorizado e as decisões críticas
+   ao responsável humano. Se a correção modificar o código, solicite novo code
+   review do artefato atualizado. Reabra o architecture review ou o
+   troubleshooting quando a correção afetar as conclusões dessas etapas.
+4. Conclua com o parecer do code review referente à versão atual, as evidências
+   das etapas acionadas e os bloqueantes resolvidos, incluindo falhas que
+   impeçam o aceite. Enquanto a revisão aguarda passagem ou retorno, reporte
+   implementação e validações feitas com a revisão ainda pendente. Um parecer
+   sobre outra versão ou uma autorrevisão não satisfaz a etapa.
+
 ## Saída mínima
 
 Rota, owners, dependências, handoffs, estado atual e evidência de conclusão.

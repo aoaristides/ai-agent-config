@@ -58,3 +58,14 @@ Use `templates/agent-handoff.md` quando houver troca de agente ou etapa.
 - Um review independente recebe objetivo, diff e contrato, mas não a conclusão
   desejada pelo implementador. Trocar o contrato na mesma sessão é autorrevisão;
   independência exige outra sessão/agente ou revisão humana.
+
+## Handoff de revisão cruzada
+
+Além do envelope comum, registre em **Revisão cruzada** os hosts autores, o host
+revisor e o tipo de etapa. Use `From` e `To` para os owners do catálogo.
+Em **Artifacts**, identifique a versão revisável por base e commit ou por uma
+cópia fixa do diff que inclua as mudanças em escopo, inclusive arquivos novos
+quando houver. Um branch ou diretório mutável, sozinho, não identifica a versão.
+No diagnóstico sem diff, identifique a versão, o ambiente e as evidências da
+falha disponíveis. O parecer deve citar as mesmas referências. Ao receber
+material de outra versão, solicite o artefato correto antes de emitir parecer.

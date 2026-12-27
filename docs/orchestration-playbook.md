@@ -2,9 +2,9 @@
 
 Este roteiro descreve a configuração atual da biblioteca e um fluxo manual de
 trabalho entre hosts. Os três hosts compartilham contratos, regras e skills
-instalados por `scripts/install-agents.rb`; eles não compartilham uma fila de
-tarefas nem transferem sessões automaticamente. A passagem entre hosts usa um
-handoff explícito, salvo no projeto consumidor.
+instalados por `scripts/install-agents.rb`. A revisão cruzada pode ser despachada
+por CLI e continua usando um handoff explícito, salvo no projeto consumidor.
+O operador pode fazer a passagem manual quando precisar.
 
 ## Preparar e conferir
 
@@ -105,8 +105,8 @@ Claude Code e Antigravity. Preserve o plano aprovado em um artefato do projeto
 por um caminho com permissão de escrita. Passe o link ou caminho à sessão de
 `execute`, junto com escopo, critérios de aceite e autoridade. Se a execução
 encontrar uma decisão em aberto que afete o contrato, retorne ao planejamento.
-Para uma revisão crítica, abra outra sessão com `plan` e entregue o diff e os
-critérios. A passagem entre sessões é feita pelo operador.
+Para uma revisão crítica, use a passagem automatizada ou abra outra sessão com
+`plan` e entregue o diff e os critérios.
 
 `--agent` com `--phase` usa a mesma escolha para orientar o modelo do agente.
 O campo `host_selector` mantém a semântica do adapter para subagentes. `--launch`
@@ -115,6 +115,71 @@ No Antigravity, a CLI aceita o modelo da sessão, enquanto o resolver segue
 reportando `advisory` para materialização de subagentes. O Antigravity também
 oferece seu [Orchestrator nativo](https://antigravity.google/docs/models),
 que pode combinar Carbon e Hydrogen dentro do mesmo host conforme a conta.
+
+## Fazer uma revisão cruzada
+
+Ao terminar uma mudança de código, o orquestrador prepara o handoff de code
+review e indica o host revisor. Codex revisa Claude Code e Antigravity. Claude
+Code revisa Codex, com Antigravity como alternativa. A matriz completa, as
+alternativas e a triagem das etapas estão no
+[workflow de entrega](../workflows/delivery-orchestration.md#revisão-cruzada).
+
+### Despachar e receber o parecer
+
+Execute no projeto consumidor, com a CLI do revisor instalada e autenticada.
+Use somente artefatos e evidências autorizados para o provedor indicado no
+envelope. O revisor automático recebe a cópia do handoff e desses arquivos e
+faz análise estática em uma sessão separada. Para investigação que precise de
+arquivos adicionais, ferramentas ou reprodução, use a passagem manual.
+
+Para uma entrega com `review/handoff.md`, `review/change.diff` e
+`review/contract.md`, use o formato automático descrito no template. O hash
+deve vir do snapshot registrado no handoff. O diretório de saída deve existir.
+
+```bash
+ruby ~/ai-agent-config/scripts/dispatch-review.rb \
+  --handoff review/handoff.md \
+  --artifact review/change.diff --sha256 "$REVIEW_ARTIFACT_SHA256" \
+  --evidence review/contract.md --report review/parecer.json
+```
+
+Sem `--apply`, o comando valida o handoff e imprime a rota sem chamar o
+provedor. Acrescente `--apply` quando a passagem estiver autorizada. Repita
+`--evidence` para outros arquivos de texto em escopo. Os arquivos juntos têm
+limite de 256 KiB. `--timeout` ajusta o limite operacional, em segundos, com
+padrão de 180. O script devolve `review_received` com o caminho do JSON e
+reutiliza o parecer se envelope, artefato, evidências, modelo e políticas
+coincidirem. Use um novo destino para outra revisão.
+
+Se houver falha, o comando devolve `manual_required`, o caminho do handoff e
+um motivo, sem publicar um parecer novo. Para uma alternativa autorizada,
+registre o motivo no envelope e passe o host indisponível em `--unavailable`,
+com o revisor atualizado. O parecer pode conter bloqueantes e precisa ser
+reconciliado antes da conclusão.
+
+### Fazer a passagem manual
+
+1. Salve o envelope no destino acordado para o projeto consumidor. Inclua o
+   diff fixado ou os commits base e final, o contrato e as validações. Se o
+   desenho mudou, inclua o handoff de architecture review. Se houve falha,
+   inclua o de troubleshooting com as evidências disponíveis.
+2. Para uma mudança feita pelo Claude Code, abra uma sessão nova do Codex a
+   partir do diretório do projeto consumidor com as regras instaladas:
+
+   ```bash
+   ruby ~/ai-agent-config/scripts/resolve-model.rb \
+     --runtime codex --agent code-reviewer --phase plan --launch
+   ```
+
+   Use o `--runtime` do handoff. Para architecture review, use `--agent
+   architect`. Para troubleshooting, use `--agent software-engineer` e peça
+   o workflow de diagnóstico no handoff.
+3. Passe o caminho do envelope à sessão revisora. Exemplo: “Retome o handoff
+   em `<caminho>`. Execute a etapa indicada e devolva o parecer com a versão
+   analisada e as evidências.”
+4. Leve o parecer ao orquestrador. Se houver correção, passe o handoff
+   atualizado de volta ao revisor. Enquanto faltar um parecer obrigatório
+   ou houver bloqueante, a revisão fica pendente.
 
 ## Exemplo de ponta a ponta
 
@@ -138,8 +203,8 @@ um handoff.
    `tester`. Peça validação independente somente se houver sessão ou agente
    independente; trocar de papel na mesma conversa é autorrevisão. Se não houver
    despacho nativo, execute os contratos em sequência e registre cada handoff.
-5. **Codex ou Claude Code, revisão e fechamento.** Entregue diff e contrato a
-   `code-reviewer` em sessão independente, sem antecipar a conclusão desejada.
+5. **Codex, revisão e fechamento.** Entregue diff e contrato a
+   `code-reviewer` em sessão nova. Se Codex estiver indisponível, use Antigravity.
    O `orchestrator` reconcilia implementação, teste e review e devolve ao usuário
    pendências, evidências e decisão que dependa dele.
 
@@ -158,8 +223,8 @@ model resolver, adapters dos três hosts, instalação por links/blocos gerencia
 protocolo de handoff e testes estruturais. Há [evidência histórica de sessões](../tests/session-results.md)
 com subagentes em Codex e Claude Code e execução sequencial no Antigravity.
 
-**Proposta de uso:** a sequência Codex → Claude Code → Antigravity → revisão
-acima é um exemplo de divisão de trabalho, não uma automação já instalada nem
-uma obrigação de usar os três hosts. O projeto consumidor escolhe onde salvar
-os handoffs entre sessões. O backend persistente guarda apenas fatos duráveis
-solicitados explicitamente, não transcrições ou estado operacional efêmero.
+**Papéis no exemplo:** Antigravity entra como `tester` quando houver
+validação independente a fazer. A política de revisão cruzada exige um host
+autor e um revisor elegível. O projeto consumidor escolhe onde salvar os
+handoffs entre sessões. O backend persistente guarda apenas fatos duráveis
+solicitados explicitamente.

@@ -36,6 +36,21 @@
 
 - <arquivo, diff, contrato ou métrica>
 
+## Revisão cruzada
+
+Preencha esta seção apenas para handoff de revisão cruzada.
+
+- **Hosts autores:** <codex | claude | antigravity, informe todos os que contribuíram>
+- **Host revisor:** <codex | claude | antigravity>
+- **Etapa:** <code review | architecture review | troubleshooting>
+- **Versão e evidência em Artifacts:** <base e commit, cópia fixa do diff ou referência da falha>
+
+Para despacho automático, informe os IDs dos hosts autores separados por
+vírgulas, um único ID para o revisor e somente o caminho do arquivo fixo em
+**Versão e evidência em Artifacts**. Para troubleshooting sem diff, use o
+arquivo fixo da evidência sanitizada. Mantenha a descrição e as referências
+complementares em **Artifacts**.
+
 ## Open questions
 
 - <questão que pode mudar a ação>

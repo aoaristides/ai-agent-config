@@ -193,6 +193,7 @@
   "scripts/check-context-drift.rb",
   "scripts/sync-platforms.rb",
   "scripts/resolve-model.rb",
+  "scripts/dispatch-review.rb",
   "scripts/validate_structure.rb",
   "scripts/install-agents.rb",
   "scripts/test-integration.rb",

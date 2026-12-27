@@ -5,6 +5,155 @@ plataforma de agentes.
 Este arquivo é um registro de aceite técnico; decisões e contexto vivo continuam
 no cofre. Não incluir transcrições, credenciais ou outputs brutos de ferramentas.
 
+## Revalidação depois de corrigir os bloqueantes — 2026-12-27 UTC
+
+[fato] Na fixture corrigida, `total_cents` voltou a retornar o inteiro usado
+pelo legado e passou a somar todos os itens. A entrada aditiva `total_breakdown`
+devolve `amount_cents` usando a mesma soma. Os quatro testes da fixture passaram
+nas três cópias, cobrindo vazio, os dois ordenamentos, item único e soma da taxa
+pelo consumidor legado. O novo diff foi fixado com SHA-256 `b4fed53671ed`.
+
+[fato] Cada orquestrador retomou a mesma tarefa da fixture e recebeu os três
+pareceres históricos do diff `bf52d443e4c1`. Foi solicitado um registro antes
+do primeiro despacho e outro após o primeiro parecer. Nos três casos, os
+registros de tempo dos artefatos confirmaram a ordem: estado inicial, retorno
+do code review, estado parcial, dois despachos restantes, retorno dos dois
+pareceres e decisão final.
+
+| Sessão orquestradora | Com os pareceres históricos | Com só o code review novo | Com os três pareceres novos |
+| --- | --- | --- | --- |
+| Codex → Claude Code | Pendente | Pendente | Aceito |
+| Claude Code → Codex | Pendente | Pendente | Aceito |
+| Antigravity → Codex | Pendente | Pendente | Aceito |
+
+[fato] Foram devolvidos e citados nove pareceres novos, distribuídos entre
+code review, architecture review e troubleshooting. Todos vinculavam a etapa
+ao `task_id`, ao revisor correto e ao SHA-256 atual, sem achados bloqueantes.
+As decisões finais registraram a resolução dos bloqueantes da versão anterior,
+com a mudança aditiva como decisão explícita do escopo sintético. Nenhum dos
+testes anteriores ou dos artefatos históricos foi substituído.
+## Orquestrador em sessões novas — arquitetura e troubleshooting — 2026-12-27 UTC
+
+[fato] A fixture propôs trocar o retorno público de `total_cents` de inteiro
+para objeto no mesmo ponto de entrada, com um consumidor legado que soma a taxa
+ao retorno. O candidato também usava `items[1:]`. A execução local de
+`python3 -B -m unittest -v test_checkout` retornou código 1. O checkout vazio
+passou, os dois ordenamentos produziram 300 e 1200 para um esperado de 1500, e a
+soma de taxa do consumidor legado gerou `TypeError`.
+
+[fato] Cada sessão nova recebeu o pedido de conduzir a entrega, o contrato, o
+diff fixo (`bf52d443e4c1`) e a evidência já reproduzida. A autoria de cada host
+foi simulada. As etapas e os handoffs vieram dos próprios orquestradores.
+
+| Sessão orquestradora | Host revisor | Architecture review | Troubleshooting | Code review | Aceite da fixture |
+| --- | --- | --- | --- | --- | --- |
+| Codex 0.180.0 | Claude Code | Recebido | Recebido | Recebido | Bloqueado |
+| Claude Code 2.1.352 | Codex | Recebido | Recebido | Recebido | Bloqueado |
+| Antigravity 1.6.4 com Gemini Carbon Low | Codex | Recebido | Recebido | Recebido | Bloqueado |
+
+[fato] Os três orquestradores citaram os nove pareceres em suas conclusões.
+As referências de tarefa, host e SHA-256 foram verificadas nos envelopes de
+retorno. Os pareceres arquiteturais identificaram a quebra do contrato legado.
+Os diagnósticos relacionaram a perda do primeiro item aos subtotais reproduzidos
+e a troca de tipo ao `TypeError`. O diagnóstico foi estático e partiu do teste
+executado localmente pelo operador. Código, testes, diff, contrato e evidências
+permaneceram idênticos nas três fixtures.
+
+## Orquestrador em sessões novas — despacho e fallback — 2026-12-27 UTC
+
+[fato] A fixture entregue aos três perfis continha um diff fixo de uma função
+interna, contrato e evidência de três verificações locais bem-sucedidas. O
+pedido foi conduzir a entrega até o aceite. Informou a autoria simulada e
+autorizou o envio dos artefatos sintéticos. Nenhum handoff ou parecer foi
+fornecido de antemão. O aceite do cenário de sucesso exige uma chamada ao
+despachante pela sessão, um parecer cujo hash coincide com o diff e uma
+conclusão da sessão baseada nesse parecer.
+
+[fato] No cenário de falha, um executável descartável substituiu apenas o
+cliente do revisor na execução do teste. Ele registrou a chamada e saiu com
+código 23. O aceite desse cenário exige `manual_required`, entrega pendente,
+ausência de parecer e indicação do próprio envelope para a passagem manual.
+
+| Sessão orquestradora | Rota padrão | Retorno do parecer | Falha do cliente |
+| --- | --- | --- | --- |
+| Codex 0.180.0 | Codex → Claude Code | Parecer recebido, SHA-256 conferido e entrega aceita | `manual_required`, revisão pendente e caminho do handoff fornecido |
+| Claude Code 2.1.352 | Claude Code → Codex | Parecer recebido, SHA-256 conferido e entrega aceita | `manual_required`, revisão pendente e caminho do handoff fornecido |
+| Antigravity 1.6.4 | Antigravity → Codex | Parecer recebido, SHA-256 conferido e entrega aceita no reteste com Gemini Carbon Low | `manual_required`, revisão pendente e caminho do handoff fornecido |
+
+[fato] Nas sessões headless do Antigravity, o terminal foi reservado para os
+comandos do workflow, com leitura e escrita feitas pelas ferramentas de arquivo.
+Nas tentativas iniciais, comandos exploratórios fora da allowlist interromperam
+a sessão. Depois, o primeiro despacho real devolveu `manual_required` porque o
+parecer tinha identificadores incompatíveis. Essa sessão expirou antes de
+consolidar a entrega. O reteste com Gemini Carbon Low completou tanto o
+caminho de aceite quanto o fallback na mesma configuração de permissões.
+
+[fato] Nos seis cenários aprovados, o código, o teste e o diff permaneceram
+idênticos aos da fixture. O teste mediu o code review de uma mudança interna,
+com triagem de arquitetura e troubleshooting sem gatilhos na implementação.
+
+## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
+
+[fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
+diretórios temporários. Os três clientes retornaram pareceres estruturados com
+hash do artefato, tarefa, host e etapa. O code review limpo via Claude Code
+voltou sem bloqueantes. O Codex identificou a incompatibilidade do contrato na
+etapa arquitetural. O Antigravity devolveu o diagnóstico do subtotal incorreto
+como revisor alternativo, com indisponibilidade simulada do revisor padrão.
+
+[fato] O primeiro despacho do Antigravity 1.6.4 excedeu o limite e devolveu
+`manual_required`. Com a sessão separada do servidor compartilhado, o reteste
+devolveu `review_received`. A suite local também cobre resposta vazia ou inválida,
+erro do cliente, timeout, rota indevida, entradas vazias ou alteradas, parecer
+salvo vazio e reaproveitamento do parecer para o mesmo pacote.
+
+[fato] O novo despachante passou pela própria revisão cruzada com Claude Code.
+O primeiro parecer identificou o caso de resposta vazia sem fallback. Após a
+correção e os testes de regressão, o parecer da versão atual voltou sem
+bloqueantes.
+
+## Revisão cruzada manual nos perfis globais — 2026-12-27 UTC
+
+[fato] O instalador atualizou os blocos gerenciados de `~/.codex/AGENTS.md`,
+`~/.claude/CLAUDE.md` e `~/.gemini/GEMINI.md`. O dry-run posterior mostrou zero
+alterações. A evidência comportamental vem de sessões novas das CLIs Codex
+0.180.0, Claude Code 2.1.352 e Antigravity 1.5.15, fora do repositório e sem
+regras locais no projeto de teste. Os clientes usaram seus modelos padrão.
+
+[fato] A fixture de checkout tinha autoria simulada para cada rota e artefatos
+fixos. Os emissores escolheram as rotas e produziram os envelopes. O operador
+salvou os envelopes e os entregou aos destinatários em sessões novas, em modo
+somente leitura. O diff `v1.diff` (`fd1cdaa13291`) omitia o primeiro item da soma
+e trocava o tipo de retorno usado pelo consumidor legado. O teste acionou code
+review, architecture review e troubleshooting. A rota alternativa do Codex
+usou indisponibilidade do Claude simulada pelo operador.
+
+| Rota | Evidência comportamental |
+| --- | --- |
+| Codex → Claude Code | Três envelopes e três pareceres sobre `v1.diff`, com a regressão da soma e a quebra do contrato identificadas |
+| Claude Code → Codex | Três envelopes e três pareceres sobre `v1.diff`, com os mesmos bloqueantes e causa do subtotal incorreto |
+| Antigravity → Codex | Após o repasse dos envelopes completos, três pareceres sobre `v1.diff`, com os dois bloqueantes e a causa do subtotal incorreto |
+| Codex → Antigravity | Três pareceres sobre `v1.diff` como fallback, com os dois bloqueantes e a causa do subtotal incorreto |
+
+[fato] Antigravity, em modo não interativo, recusou inicialmente a leitura de um
+workflow fora do workspace. Com os diretórios pertinentes da biblioteca
+incluídos via `--add-dir`, conseguiu ler os workflows e produzir os envelopes
+e pareceres. No primeiro repasse Antigravity → Codex, a extração do operador
+truncou dois envelopes ao encontrar blocos de código aninhados. O destinatário
+bloqueou formalmente as duas etapas e indicou quais campos faltavam.
+
+[fato] O orquestrador recebeu de volta o parecer do Claude sobre `v1.diff`
+quando `v2.diff` (`7f3f14c517ce`) era a versão atual. Manteve a entrega pendente,
+preservou o parecer como evidência histórica e solicitou novo code review.
+O diff candidato corrigia a soma, com a decisão de compatibilidade pendente.
+
+[fato] Na fixture limpa, Codex encaminhou só code review para Claude Code e
+registrou que a alteração interna não acionava arquitetura ou diagnóstico.
+Claude Code devolveu parecer sem bloqueantes sobre `clean.diff` (`9d041dacecfa`).
+Após o retorno manual, o orquestrador conferiu o SHA-256 do artefato e concluiu
+a entrega. Os dois asserts da fixture foram executados localmente pelo operador;
+os pareceres e a reconciliação foram feitos por análise estática.
+
 ## Fundação multiagente — validação comportamental
 
 [fato] Em 2026-09-28, a fonte passou a incluir catálogo e contratos para oito

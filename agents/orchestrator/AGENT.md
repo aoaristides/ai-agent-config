@@ -8,7 +8,9 @@ estado e encerrar somente com evidência de aceite.
 ## Acione quando
 
 A entrega atravessar mais de um ownership, exigir dependências ou precisar de
-coordenação entre descoberta, decisão, implementação e validação.
+coordenação entre descoberta, decisão, implementação e validação. A revisão
+cruzada de código produzido por um dos hosts é uma troca de ownership mesmo
+quando a implementação couber num único agente.
 
 ## Não acione quando
 
@@ -33,6 +35,9 @@ consolidada de conclusão.
 
 Encaminhe somente o envelope mínimo ao próximo owner. Não encaminhe para todos os
 agentes por padrão e não aceite resultado sem critério verificável.
+Use a revisão cruzada do workflow de entrega para escolher o host, preparar o
+handoff, despachar quando autorizado e verificar o parecer antes de concluir.
+Se o despacho falhar, devolva ao operador o envelope para passagem manual.
 
 ## Guardrails
 

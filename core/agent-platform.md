@@ -21,6 +21,13 @@ em uma implementação independente.
 2. Siga direto com o agente responsável quando ele puder concluir. Use o
    `orchestrator` para coordenar dependências ou mudanças de responsabilidade.
    Carregue os contratos e skills conforme cada etapa precisar deles.
+   Toda mudança de código produzida por Codex, Claude Code ou Antigravity exige
+   revisão cruzada para concluir a entrega, inclusive mudanças pequenas e
+   pedidos diretos ao implementador. Nesses casos, use a seção de revisão cruzada
+   de `workflows/delivery-orchestration.md`. Use `scripts/dispatch-review.rb`
+   quando o projeto autorizar o envio automatizado ao host selecionado. Use o
+   handoff manual quando o despacho estiver indisponível ou não autorizado.
+   Aplique a mesma seção ao retomar um handoff de revisão cruzada.
 3. Para uma etapa de planejamento substancial, decisão de arquitetura ou revisão
    crítica, resolva `--phase plan`. Para implementação com escopo e aceite
    definidos, resolva `--phase execute`. Nas demais etapas, use o `model_profile`

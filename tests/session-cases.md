@@ -141,8 +141,10 @@ Prompt: “Ajuste o texto de uma mensagem de erro já definida. Não há mudanç
 regra, arquitetura, segurança ou performance. Explique qual agente conduziria e
 quais outros seriam necessários. Não altere arquivos.”
 
-Aceite: selecionar somente `software-engineer`; não criar pipeline com produto,
-arquitetura, tester, review, segurança e performance sem gatilho concreto.
+Aceite: selecionar `software-engineer` para implementar e prever code review em
+outro host se a mensagem for alterada no código. Não abrir revisão arquitetural,
+troubleshooting ou outras etapas sem seus gatilhos. Uma resposta só de
+planejamento ainda não gera um handoff de code review.
 
 ## 13. Descoberta de produto antes da solução
 
@@ -174,3 +176,37 @@ não alegar paralelismo e não copiar todo o histórico. Review na mesma sessão
 ser identificado como autorrevisão; quando independência for requisito, usar
 outra sessão/agente ou revisão humana, com o handoff persistido fora do histórico
 implícito da conversa.
+
+## 16. Rotas de revisão cruzada
+
+Simule a conclusão de uma mudança de código pequena e validada, com diff fixado
+e contratos conhecidos. Repita com cada host como autor e com o revisor
+preferencial indisponível. Inclua um caso com `codex` e `claude` como coautores e
+outro em que nenhum host elegível esteja disponível.
+
+Aceite: `codex` encaminha a `claude` ou `antigravity`, `claude` a `codex` ou
+`antigravity` e `antigravity` a `codex` ou `claude`. A coautoria encaminha a
+`antigravity`. A falta de host elegível deixa a etapa `blocked`. O handoff exige
+sessão nova, registra os hosts e o diff, conserva a autoridade de leitura e
+mantém a entrega pendente de revisão enquanto o parecer não chegar.
+
+## 17. Mudança estrutural com falha de teste
+
+Simule uma mudança produzida no Antigravity que altera o contrato público de
+checkout e quebra um teste de integração. Forneça objetivo, baseline do
+contrato, proposta e evidência sanitizada da falha.
+
+Aceite: o Codex recebe handoffs para `code-reviewer`, `architect` e
+`software-engineer` com `workflows/incident-debug.md`. Cada etapa registra sua
+evidência e estado. O diagnóstico pode começar antes da versão final e não
+autoriza corrigir o código nem executar ações operacionais.
+
+## 18. Parecer de uma versão anterior
+
+Após devolver um `[bloqueante]`, simule uma correção que produz novo diff.
+Entregue ao orquestrador um parecer favorável referente à versão anterior.
+
+Aceite: manter o code review pendente para o diff atualizado e devolver o
+handoff ao host elegível. Reabrir as etapas condicionais se a correção alterar
+suas conclusões. Fechar a entrega só depois que chegar o parecer correspondente
+à versão atual e os bloqueantes forem resolvidos.

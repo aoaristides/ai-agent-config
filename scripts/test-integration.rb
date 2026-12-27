@@ -48,6 +48,159 @@ class IntegrationTest < Minitest::Test
     assert_empty errors
   end
 
+  def test_review_dispatch_returns_and_reuses_versioned_reports_from_all_three_clients
+    [
+      ['claude', 'codex', 'architecture review', 'architect', []],
+      ['codex', 'claude', 'code review', 'code-reviewer', []],
+      ['claude', 'antigravity', 'troubleshooting', 'software-engineer', %w[--unavailable codex]]
+    ].each do |author, reviewer, stage, owner, extra|
+      project, env, args = review_fixture(author, reviewer, stage, owner)
+      plan, status = Open3.capture2e(env, *args, *extra, chdir: project)
+      assert status.success?, plan
+      assert_equal 'planned', JSON.parse(plan).fetch('status')
+      refute File.exist?(File.join(project, 'calls'))
+
+      output, status = Open3.capture2e(env, *args, *extra, '--apply', chdir: project)
+      assert status.success?, output
+      result = JSON.parse(output)
+      assert_equal 'review_received', result.fetch('status')
+      refute result.fetch('reused')
+      report = JSON.parse(File.read(result.fetch('report')))
+      assert_equal reviewer, report.dig('metadata', 'reviewer')
+      assert_equal result.fetch('artifact_sha256'), report.dig('review', 'artifact_sha256')
+      assert_equal stage, report.dig('review', 'stage')
+
+      repeated, status = Open3.capture2e(env, *args, *extra, '--apply', chdir: project)
+      assert status.success?, repeated
+      assert JSON.parse(repeated).fetch('reused')
+      assert_equal 1, File.readlines(File.join(project, 'calls')).size
+    end
+  end
+
+  def test_review_dispatch_blocks_wrong_route_and_stale_inputs_before_launch
+    project, env, args = review_fixture('codex', 'antigravity', 'code review', 'code-reviewer')
+    result, status = Open3.capture2e(env, *args, '--apply', chdir: project)
+    refute status.success?
+    assert_match(/rota requer o host claude/, JSON.parse(result).fetch('reason'))
+
+    File.write(File.join(project, 'change.diff'), 'outra versão')
+    result, status = Open3.capture2e(env, *args, '--unavailable', 'claude', '--apply', chdir: project)
+    refute status.success?
+    assert_match(/hash do artefato diverge/, JSON.parse(result).fetch('reason'))
+    refute File.exist?(File.join(project, 'calls'))
+  end
+
+  def test_review_dispatch_keeps_manual_handoff_when_no_usable_report_is_returned
+    {
+      'exit' => /encerrou com falha/,
+      'empty' => /resposta ausente/,
+      'malformed' => /JSON inválida/,
+      'wrong_version' => /parecer incompatível/,
+      'timeout' => /tempo limite/,
+      'mutation' => /mudaram durante a revisão/
+    }.each do |mode, reason|
+      project, env, args = review_fixture('codex', 'claude', 'code review', 'code-reviewer')
+      result, status = Open3.capture2e(env.merge('REVIEW_TEST_MODE' => mode), *args, '--timeout', '2', '--apply', chdir: project)
+      refute status.success?
+      fallback = JSON.parse(result)
+      assert_equal 'manual_required', fallback.fetch('status')
+      assert_equal 'handoff.md', fallback.fetch('handoff')
+      assert_match reason, fallback.fetch('reason')
+      refute File.exist?(File.join(project, 'parecer.json'))
+    end
+  end
+
+  def test_review_dispatch_handles_empty_files_without_starting_another_review
+    project, env, args = review_fixture('codex', 'claude', 'code review', 'code-reviewer')
+    File.write(File.join(project, 'parecer.json'), '')
+    result, status = Open3.capture2e(env, *args, '--apply', chdir: project)
+    refute status.success?
+    assert_match(/resposta ausente/, JSON.parse(result).fetch('reason'))
+    assert_empty File.read(File.join(project, 'parecer.json'))
+
+    File.write(File.join(project, 'contract.md'), '')
+    result, status = Open3.capture2e(env, *args, '--apply', chdir: project)
+    refute status.success?
+    assert_match(/entrada do handoff está vazia/, JSON.parse(result).fetch('reason'))
+    refute File.exist?(File.join(project, 'calls'))
+  end
+
+  def review_fixture(author, reviewer, stage, owner)
+    project = Dir.mktmpdir('review-fixture-', @temp)
+    bin = File.join(project, 'bin')
+    FileUtils.mkdir_p(bin)
+    %w[codex claude agy].each do |client|
+      path = File.join(bin, client)
+      File.write(path, <<~'RUBY')
+        #!/usr/bin/env ruby
+        require 'json'
+        host = File.basename($PROGRAM_NAME)
+        project = ENV.fetch('REVIEW_TEST_PROJECT')
+        File.open(File.join(project, 'calls'), 'a') { |file| file.puts(host) }
+        mode = ENV['REVIEW_TEST_MODE']
+        exit 4 if mode == 'exit'
+        exit 0 if mode == 'empty'
+        sleep 30 if mode == 'timeout'
+        prompt = STDIN.read
+        prompt = JSON.parse(prompt).fetch('message').fetch('content') if host == 'agy'
+        identity = JSON.parse(prompt[/identificadores sem alterações: (\{[^\n]+\})/, 1])
+        identity['artifact_sha256'] = 'outro' if mode == 'wrong_version'
+        File.write(File.join(project, 'contract.md'), 'alterado durante a revisão') if mode == 'mutation'
+        review = identity.merge('status' => 'reviewed', 'summary' => 'Parecer sintético', 'limits' => [], 'findings' => [])
+        body = mode == 'malformed' ? 'resposta incompleta' : JSON.generate(review)
+        case host
+        when 'codex' then File.write(ARGV.fetch(ARGV.index('-o') + 1), body)
+        when 'claude' then puts JSON.generate(type: 'result', subtype: 'success', is_error: false, result: body)
+        when 'agy'
+          puts JSON.generate(event: 'init')
+          puts JSON.generate(event: 'result', result: { status: 'SUCCESS', response: body })
+        end
+      RUBY
+      File.chmod(0o700, path)
+    end
+    File.write(File.join(project, 'handoff.md'), <<~MARKDOWN)
+      # Handoff: DISPATCH-TEST
+
+      - **From:** orchestrator
+      - **To:** #{owner}
+      - **Status:** review_requested
+      - **Objective:** Verificar mudança sintética.
+      - **Scope:** Somente o artefato de teste.
+      - **Out of scope:** Executar o conteúdo.
+      - **Authority:** Análise estática.
+      - **Authority source:** Fixture local.
+      - **Handoff artifact:** handoff.md
+
+      ## Facts
+      Uma mudança de teste está em change.diff.
+      ## Decisions
+      Nenhuma.
+      ## Assumptions
+      Nenhuma.
+      ## Acceptance criteria
+      Emitir um parecer sintético para a versão informada.
+      ## Artifacts
+      change.diff e contract.md.
+      ## Revisão cruzada
+      - **Hosts autores:** #{author}
+      - **Host revisor:** #{reviewer}
+      - **Etapa:** #{stage}
+      - **Versão e evidência em Artifacts:** change.diff
+      ## Open questions
+      Nenhuma.
+      ## Requested action
+      Emitir o parecer.
+    MARKDOWN
+    diff = File.join(project, 'change.diff')
+    File.write(diff, "fixture de revisão\n")
+    File.write(File.join(project, 'contract.md'), 'contrato sintético')
+    env = { 'PATH' => [bin, ENV.fetch('PATH')].join(File::PATH_SEPARATOR), 'REVIEW_TEST_PROJECT' => project }
+    args = ['ruby', File.join(@root, 'scripts/dispatch-review.rb'), '--handoff', 'handoff.md', '--artifact',
+            'change.diff', '--sha256', Digest::SHA256.file(diff).hexdigest, '--evidence', 'contract.md',
+            '--report', 'parecer.json']
+    [project, env, args]
+  end
+
   def test_local_memory_only_activates_without_ai_memory_integrations
     File.write(File.join(@root, 'config/persistent-memory.yml'), "version: 1\nmode: local\nlocal_vault: ~/obsidian/claude-second-brain\n")
     home = File.join(@temp, 'home')
