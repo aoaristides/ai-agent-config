@@ -22,5 +22,5 @@ escopo, owners e fronteiras antes de propor arquitetura.
 ## Fonte de verdade
 
 Use este diretório para um snapshot portátil e enxuto. Decisões reais, estado
-vivo e aprendizados confirmados permanecem no cofre Obsidian e devem ser
+vivo e aprendizados confirmados permanecem no backend persistente efetivo e devem ser
 referenciados, não copiados integralmente.

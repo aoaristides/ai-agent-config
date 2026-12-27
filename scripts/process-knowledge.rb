@@ -77,4 +77,4 @@ module KnowledgeProcessingCommand
   end
 end
 
-exit KnowledgeProcessingCommand.run(ARGV) if $PROGRAM_NAME == __FILE__
+abort 'processamento da inbox Obsidian desativado: use o MCP ai-memory somente para fatos duráveis pedidos explicitamente' if $PROGRAM_NAME == __FILE__

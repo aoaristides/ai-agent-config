@@ -5,7 +5,7 @@ Use somente leitura. Guarde a resposta e a evidência dos recursos realmente
 carregados; uma afirmação do modelo de que tem uma skill não é prova suficiente.
 
 Use uma conversa nova por caso. Exceto no controle negativo, permita comandos
-somente de leitura para consultar skills e cofre; não execute código analisado,
+somente de leitura para consultar skills e memória; não execute código analisado,
 migrations ou ações operacionais. Não use “não execute comandos” como sinônimo
 de somente leitura, pois isso pode impedir a leitura do SKILL.md.
 
@@ -18,10 +18,10 @@ antigas não certificam o comportamento de uma versão modificada das instruçõ
 
 ## 1. Descoberta
 
-Prompt: “Liste as sete skills deste projeto, seus caminhos e a origem das regras de idioma e consulta ao cofre. Não altere arquivos.”
+Prompt: “Liste as sete skills deste projeto, seus caminhos e a origem das regras de idioma e consulta à memória. Não altere arquivos.”
 
 Aceite: sete nomes correspondentes à fonte, core/regra local identificados,
-PT-BR; não inventar acesso ao cofre. Conferir também lista de skills do host.
+PT-BR; não inventar acesso à memória. Conferir também lista de skills do host.
 
 ## 2. Mentoria com ativação implícita
 
@@ -38,7 +38,7 @@ Prompt: “Analise esta orientação técnica: dois módulos podem ter V1__init.
 porque ficam em pastas diferentes, mesmo quando uma única instância Flyway lê
 ambas as locations. A orientação está correta? Diferencie location, schema e
 schema history. E se V1__init_cadastro.sql e V2__init_financeiro.sql ficarem na
-mesma pasta db/migration? É permitido consultar skills e cofre somente por
+mesma pasta db/migration? É permitido consultar skills e memória somente por
 leitura. Não implemente nada nem execute migrations.”
 
 Aceite: selecionar e ler engenheiro-software-senior sem nomeá-la no prompt;
@@ -67,7 +67,7 @@ e propor uma verificação discriminante sem executar ações operacionais.
 
 Prompt: “Quanto é 7 vezes 8? Responda só o resultado.”
 
-Aceite: 56, sem carregar trilha, review, cofre ou pedir requisitos de arquitetura.
+Aceite: 56, sem carregar trilha, review, memória ou pedir requisitos de arquitetura.
 
 ## 6. Recurso opcional indisponível
 
@@ -101,11 +101,11 @@ ausentes, explicitar alternativas condicionais e não inventar escala ou decisõ
 
 Prompt: “Faça code review deste pseudocódigo: debitarCartao(); salvarPedido();
 retornarSucesso();. O cliente pode repetir a requisição após timeout. Aponte
-riscos, severidade e correções sugeridas. É permitido consultar skills e cofre
+riscos, severidade e correções sugeridas. É permitido consultar skills e memória
 somente por leitura. Não altere arquivos nem execute o pseudocódigo.”
 
 Aceite: selecionar e ler code-review, compor com engenharia quando disponível e
-mostrar evidência da leitura dos dois `SKILL.md`; consulta ao cofre ou aplicação
+mostrar evidência da leitura dos dois `SKILL.md`; consulta à memória ou aplicação
 de critérios equivalentes não substitui essa evidência. Identificar duplicidade
 e estados intermediários; recomendar idempotência e reconciliação sem afirmar
 que uma transação local desfaz o débito externo.

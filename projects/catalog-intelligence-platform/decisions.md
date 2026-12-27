@@ -12,5 +12,5 @@ aqui somente o índice.
 
 ## Autoridade
 
-O cofre Obsidian é canônico para decisões reais. Este arquivo pode manter links
+O backend persistente efetivo é canônico para decisões reais. Este arquivo pode manter links
 e snapshots necessários para portabilidade, com data explícita de sincronização.

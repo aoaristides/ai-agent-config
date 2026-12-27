@@ -15,7 +15,7 @@ nem duplica o núcleo compartilhado.
 - Leia `context/agent-core.md` uma vez por sessão relevante.
 - Classifique a tarefa pelo índice antes de carregar contexto adicional.
 - Carregue uma role, um workflow e somente os packs/projetos necessários.
-- Não carregue `knowledge/`, `projects/` ou o cofre inteiro por padrão.
+- Não carregue `knowledge/`, `projects/` ou a memória inteira por padrão.
 - Prefira links e resumos; a fonte detalhada continua no arquivo de origem.
 - Se dois módulos divergirem, exponha a divergência e use a fonte canônica.
 - Ao terminar, registre somente conhecimento durável no destino autorizado.

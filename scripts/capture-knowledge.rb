@@ -122,4 +122,4 @@ module KnowledgeCapture
   end
 end
 
-exit KnowledgeCapture.run(ARGV) if $PROGRAM_NAME == __FILE__
+abort 'captura de conversas desativada: use o MCP ai-memory somente para fatos duráveis pedidos explicitamente' if $PROGRAM_NAME == __FILE__

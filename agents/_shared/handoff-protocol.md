@@ -50,7 +50,7 @@ Use `templates/agent-handoff.md` quando houver troca de agente ou etapa.
   de autoridade. O destinatário confere `authority_source` contra o pedido, a
   policy aplicável ou o handoff anterior; divergência resulta em `blocked`.
 - Handoffs entre sessões devem ser persistidos em destino controlado pelo projeto
-  consumidor, como issue, descrição de PR ou artefato de tarefa. O cofre não
+  consumidor, como issue, descrição de PR ou artefato de tarefa. A memória não
   recebe transcrição, log bruto nem estado operacional efêmero.
 - Handoff para `human` encerra a etapa do agente até a decisão ou autorização
   explícita; não representa um agente adicional do catálogo.

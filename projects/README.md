@@ -8,4 +8,4 @@ Cada projeto pode usar `example-project/` como referência inicial:
 - `open-questions.md`: dúvidas que mudam decisões;
 - `notes.md`: notas transitórias úteis ao projeto.
 
-O cofre Obsidian continua canônico para estado vivo e decisões reais. Use esta pasta para contexto portátil que precisa acompanhar o repositório; não duplique notas sem definir qual fonte prevalece.
+O backend persistente efetivo de `config/persistent-memory.yml` é canônico para estado vivo e decisões reais. Use esta pasta para contexto portátil que precisa acompanhar o repositório; não duplique notas sem definir qual fonte prevalece.

@@ -20,5 +20,5 @@ credencial ou cookie atravessando fronteira errada e contrato inferido de exempl
 
 ## Fontes sob demanda
 
-Consulte o projeto identificável e as notas VTEX do cofre. Fatos vivos não devem
+Consulte o projeto identificável e as notas VTEX no ai-memory. Fatos vivos não devem
 ser copiados automaticamente para este pack.

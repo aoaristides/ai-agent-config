@@ -12,7 +12,7 @@ description: >-
 Antes de iniciar a análise, quando `engenheiro-software-senior` estiver
 disponível, carregue e leia seu `SKILL.md`. Essa composição é obrigatória:
 `code-review` conduz o workflow e a taxonomia; `engenheiro-software-senior`
-fornece os critérios técnicos. Consultar o cofre ou conhecer critérios
+fornece os critérios técnicos. Consultar a memória ou conhecer critérios
 equivalentes não substitui o carregamento da skill. Em instalação isolada, os
 critérios essenciais deste arquivo são suficientes; não presuma outra skill.
 Responda em PT-BR, diferencie fato de hipótese e preserve o escopo de revisão.

@@ -1,7 +1,7 @@
 # Context packs
 
 Packs agrupam contexto reutilizável que atravessa tarefas ou projetos. Não são
-um depósito geral e não substituem as fontes vivas do cofre.
+um depósito geral e não substituem as fontes vivas do ai-memory.
 
 ## Critério de criação
 
