@@ -5,6 +5,25 @@ plataforma de agentes.
 Este arquivo é um registro de aceite técnico; decisões e contexto vivo continuam
 no cofre. Não incluir transcrições, credenciais ou outputs brutos de ferramentas.
 
+## Disponibilidade das notas migradas do Obsidian — 2026-12-27 UTC
+
+[fato] O checksum do backup histórico conferiu. O inventário do backup,
+aplicados os critérios de exclusão da importação original, continha 189 caminhos
+elegíveis. Cada caminho foi consultado por `memory_read_page` via MCP local no
+escopo `default/second-brain`.
+
+| Verificação | Resultado |
+| --- | ---: |
+| Notas lidas no caminho esperado, com conteúdo | 189 |
+| Notas ausentes | 0 |
+| Caminhos divergentes | 0 |
+| Notas com conteúdo vazio ou indisponível | 0 |
+| Outros erros de leitura | 0 |
+
+[fato] A checagem confirma a disponibilidade das 189 notas. Nenhum título,
+caminho individual ou conteúdo foi exposto. Nenhuma nota foi gravada no
+ai-memory e a migração não foi repetida.
+
 ## Leitura real no ai-memory com resposta filtrada — 2026-12-27 UTC
 
 [fato] Em sessões novas das três CLIs, uma ferramenta MCP temporária fez uma
