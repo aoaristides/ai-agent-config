@@ -5,6 +5,26 @@ plataforma de agentes.
 Este arquivo é um registro de aceite técnico; decisões e contexto vivo continuam
 no cofre. Não incluir transcrições, credenciais ou outputs brutos de ferramentas.
 
+## Leitura real no ai-memory com resposta filtrada — 2026-12-27 UTC
+
+[fato] Em sessões novas das três CLIs, uma ferramenta MCP temporária fez uma
+busca e leu uma nota real no escopo `default/aoaristides-ai-agent-config`.
+O conteúdo foi processado localmente. O filtro devolveu apenas indicadores de
+busca, leitura, quantidade de campos liberados e uso do shim. Título, caminho,
+metadados e corpo da nota ficaram fora da resposta dos clientes.
+
+| Cliente | Busca e leitura da nota | Campos da nota devolvidos | Shim do Antigravity |
+| --- | --- | --- | --- |
+| Codex 0.180.0 | Confirmadas | 0 | Não se aplica |
+| Claude Code 2.1.352 | Confirmadas | 0 | Não se aplica |
+| Antigravity CLI 1.6.4 | Confirmadas | 0 | Confirmado |
+
+[fato] O shim respondeu ao probe `server/discover` com `-32601` e permitiu
+prosseguir com `initialize`, busca e leitura pelo bridge. O teste usou apenas
+operações de leitura, com os hooks desativados ou bloqueados durante as sessões.
+Nenhuma nota foi gravada, nenhuma configuração permanente foi alterada e a
+migração não foi executada. A evidência cobre o Antigravity CLI.
+
 ## Revalidação depois de corrigir os bloqueantes — 2026-12-27 UTC
 
 [fato] Na fixture corrigida, `total_cents` voltou a retornar o inteiro usado
