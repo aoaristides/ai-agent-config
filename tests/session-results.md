@@ -42,7 +42,24 @@ metadados e corpo da nota ficaram fora da resposta dos clientes.
 prosseguir com `initialize`, busca e leitura pelo bridge. O teste usou apenas
 operações de leitura, com os hooks desativados ou bloqueados durante as sessões.
 Nenhuma nota foi gravada, nenhuma configuração permanente foi alterada e a
-migração não foi executada. A evidência cobre o Antigravity CLI.
+migração não foi executada. A evidência desta seção cobre o Antigravity CLI.
+
+## Leitura real pelo shim no Antigravity IDE — 2026-12-27 UTC
+
+[fato] Em uma conversa nova no Antigravity IDE 2.10.0, o servidor MCP
+temporário com filtro local encontrou e leu uma nota real no escopo
+`default/aoaristides-ai-agent-config` pelo shim. O IDE recebeu apenas os
+indicadores de busca, leitura e uso do shim, com zero campos da nota devolvidos.
+Título, caminho, metadados e conteúdo ficaram fora da resposta.
+
+[fato] A configuração restrita ao workspace não disponibilizou a ferramenta
+na primeira tentativa. No teste aprovado, os hooks do ai-memory foram pausados
+e o MCP direto foi substituído temporariamente pelo servidor filtrado na
+configuração global do Antigravity. Ao término, os dois arquivos globais foram
+restaurados e conferidos byte a byte com os originais.
+
+[fato] O teste cobriu uma única nota em uma sessão nova do IDE. Nenhuma nota
+foi gravada no ai-memory e a migração não foi repetida.
 
 ## Revalidação depois de corrigir os bloqueantes — 2026-12-27 UTC
 
