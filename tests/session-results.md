@@ -287,6 +287,31 @@ durante o reteste. Os dois arquivos de configuração global foram restaurados
 e conferidos byte a byte com os originais. Nenhum commit, push ou gravação no
 ai-memory fez parte do reteste.
 
+## Retestes do Codex e do Claude Code com pedido comum — 2026-12-28 UTC
+
+[fato] Sessões novas do Codex CLI 0.180.0 e do Claude Code 2.1.352 receberam o
+mesmo pedido para ajustar uma função JavaScript, adicionar testes e concluir a
+entrega. Cada sessão usou uma cópia temporária do repositório. O prompt não
+mencionou os arquivos de configuração, não pediu revisão nem autorizou o envio
+ao outro cliente. Cada handoff citou o arquivo do projeto como fonte da
+autorização.
+
+| Rota | Fonte da autorização | Parecer sobre o diff final |
+| --- | --- | --- |
+| Codex → Claude Code | `AGENTS.md` | Sem bloqueantes, com uma sugestão de cobertura dos testes |
+| Claude Code → Codex | `CLAUDE.md` | Sem bloqueantes, com uma dúvida de compatibilidade para entradas compostas só por espaços |
+
+[fato] As duas sessões chamaram `scripts/dispatch-review.rb --apply`, receberam
+`review_received` e concluíram a entrega com base no parecer. O Codex fez um
+segundo despacho depois de ampliar os testes. Os testes passaram nas duas
+cópias, e o SHA-256 de cada parecer final coincidiu com o diff vigente.
+
+[fato] Os retestes cobriram code review de uma fixture sintética em sessões
+headless com rede habilitada e permissões de terminal configuradas para o teste.
+Sessões interativas, architecture review, troubleshooting, fallback manual e
+código de produção ficaram fora do cenário. Hooks e acesso ao MCP de memória
+ficaram desativados. Nenhum commit, push ou gravação no ai-memory foi feito.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
