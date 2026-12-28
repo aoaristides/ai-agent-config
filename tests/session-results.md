@@ -333,6 +333,31 @@ ai-memory foi bloqueado para a sessão. O teste não cobriu código de produçã
 outras interfaces gráficas do Claude Code, architecture review, troubleshooting
 ou fallback manual. Nenhum commit, push ou gravação no ai-memory foi feito.
 
+## Codex Desktop → Claude Code com pedido comum — 2026-12-28 UTC
+
+[fato] Em um chat novo do Codex Desktop, o pedido foi ajustar uma função
+JavaScript da fixture, adicionar testes e concluir a entrega. O prompt não
+mencionou o `AGENTS.md`, não pediu revisão nem autorizou o envio. Apenas a pasta
+descartável foi usada no teste. O Codex identificou a autorização do `AGENTS.md`
+do projeto e citou o arquivo no handoff.
+
+[fato] O primeiro despacho retornou `manual_required` após o Claude Code
+encerrar com código `1`. O diagnóstico confirmou que não havia autenticação
+disponível naquele ambiente. O Codex manteve a revisão pendente e ofereceu o
+handoff manual com o diff já preparado.
+
+[fato] Após o login e o pedido de retomada na mesma conversa do Desktop, o
+Codex reenviou o mesmo handoff e diff. O despachante retornou `review_received`
+com um parecer novo do Claude Code, status `reviewed` e sem achados. O SHA-256
+do parecer correspondeu ao diff, os dois arquivos da fixture continuaram na
+versão revisada e os testes passaram.
+
+[fato] O cenário cobriu code review de uma fixture sintética, a oferta de
+fallback e a retomada do despacho após autenticação. A passagem manual completa,
+architecture review e código de produção ficaram fora deste cenário. Hooks e
+acesso ao MCP do ai-memory ficaram desativados no projeto descartável. Nenhum
+commit, push ou gravação no ai-memory fez parte do teste.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
