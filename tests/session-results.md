@@ -243,6 +243,29 @@ sessões interativas, architecture review, troubleshooting ou fallback manual.
 Os hooks e o acesso ao MCP de memória ficaram desativados para o teste.
 Nenhum commit, push ou gravação no ai-memory fez parte do cenário.
 
+## Antigravity IDE → Codex com autorização do projeto — 2026-12-28 UTC
+
+[fato] Uma conversa nova no Antigravity IDE 2.10.0 rodou em uma cópia temporária
+do repositório com o `GEMINI.md` idêntico ao arquivo local. O pedido indicou o
+`GEMINI.md` como instrução do projeto e solicitou ajustar uma função JavaScript
+da fixture, testar a mudança e conduzir a entrega até o aceite. A autorização
+de envio ao Codex veio do `GEMINI.md`, conforme registrado no handoff.
+
+[fato] Os testes da fixture passaram. O IDE chamou o Codex por
+`scripts/dispatch-review.rb --apply`, após aprovação pontual do comando no modo
+Request Review. A conversa recebeu `review_received`, conferiu o SHA-256 do
+diff atual e aceitou a entrega. O parecer retornou com `reviewed` e sem achados.
+
+[fato] O teste cobriu code review automático de uma fixture sintética no IDE.
+A autorização no arquivo rege o envio dos artefatos, e a execução do comando
+continua sujeita à aprovação do terminal. Architecture review, troubleshooting,
+fallback manual e código de produção ficaram fora deste cenário.
+
+[fato] Os hooks do ai-memory e o acesso direto ao MCP no Antigravity foram
+pausados durante o teste. Os dois arquivos de configuração global foram
+restaurados e conferidos byte a byte com os originais. Nenhum commit, push
+ou gravação no ai-memory fez parte do cenário.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
