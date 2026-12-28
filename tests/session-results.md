@@ -61,6 +61,34 @@ restaurados e conferidos byte a byte com os originais.
 [fato] O teste cobriu uma única nota em uma sessão nova do IDE. Nenhuma nota
 foi gravada no ai-memory e a migração não foi repetida.
 
+## Revisão cruzada automática no Antigravity IDE — 2026-12-27 UTC
+
+[fato] Em uma conversa nova no Antigravity IDE 2.10.0, o orquestrador recebeu
+um pedido de conduzir a entrega da mesma fixture sintética de checkout, com
+autoria simulada pelo Antigravity e o diff `bf52d443e4c1`. O IDE gerou os
+envelopes e acionou o despachante com aprovação pontual para cada comando de
+terminal. Os três pareceres novos do Codex voltaram com `review_received`,
+com IDs de tarefa, host, etapa e SHA-256 conferidos.
+
+| Etapa | Resultado do parecer |
+| --- | --- |
+| Code review | Identificou a omissão do primeiro item da soma e a quebra do contrato do consumidor legado. |
+| Architecture review | Apontou a incompatibilidade da troca do retorno público de inteiro para objeto e a regressão no cálculo. |
+| Troubleshooting | Relacionou os subtotais incorretos ao uso de `items[1:]` e o `TypeError` à troca do tipo de retorno. |
+
+[fato] O orquestrador manteve o aceite bloqueado pelos achados. Em uma cópia
+idêntica da fixture, o cliente revisor simulado saiu com código 23 no despacho
+de code review. O IDE recebeu `manual_required`, manteve a etapa pendente
+sem parecer e indicou o Codex, o responsável `code-reviewer` e o mesmo envelope
+`falha/review/handoff-code-review.md` para a passagem manual. O teste do
+fallback terminou na oferta do handoff.
+
+[fato] O teste ficou restrito à fixture, com análise estática pelo revisor.
+Os hooks do ai-memory e o acesso direto ao MCP foram pausados no Antigravity
+durante o teste. Os dois arquivos de configuração global foram restaurados e
+conferidos byte a byte com os originais. Nenhuma gravação foi feita no
+ai-memory e a migração não foi repetida.
+
 ## Revalidação depois de corrigir os bloqueantes — 2026-12-27 UTC
 
 [fato] Na fixture corrigida, `total_cents` voltou a retornar o inteiro usado
