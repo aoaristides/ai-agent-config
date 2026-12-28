@@ -358,6 +358,36 @@ architecture review e código de produção ficaram fora deste cenário. Hooks e
 acesso ao MCP do ai-memory ficaram desativados no projeto descartável. Nenhum
 commit, push ou gravação no ai-memory fez parte do teste.
 
+## Codex Desktop → Claude Code com aprovação pontual — 2026-12-28 UTC
+
+[fato] Em um chat novo do Codex Desktop, o pedido comum acionou a revisão
+cruzada sem citar o `AGENTS.md` ou autorizar o envio no prompt. Embora o login
+do Claude Code estivesse ativo no host, o despacho sob o sandbox padrão
+retornou `manual_required` após o cliente revisor encerrar com código `1`.
+
+[fato] No macOS, `claude auth status` com o mesmo binário reconheceu o login
+fora do sandbox e no sandbox de teste com rede habilitada. Com rede restrita,
+retornou `loggedIn=false`. O teste isolou a diferença entre os perfis de sandbox.
+A operação bloqueada ainda é indeterminada entre o acesso ao Keychain e a
+validação da sessão.
+
+[fato] Em outro chat novo com um pedido comum, uma instrução temporária na
+cópia descartável orientou o Codex a pedir aprovação pontual para executar só
+o despachante. Os demais comandos rodaram no sandbox. O primeiro despacho
+aprovado recebeu `review_received` na mesma conversa. A instrução temporária
+foi removida ao fim do reteste.
+
+[fato] Como a fixture ganhou quatro asserções após esse parecer, o diff final
+foi reenviado com uma nova aprovação pontual. O novo parecer do Claude Code
+retornou com `reviewed` e sem achados. Ele avaliou as quatro asserções sobre
+espaços em cada borda separadamente, NBSP com tab e quebra de linha, e tab e
+quebra de linha nas bordas. O SHA-256 do parecer correspondeu ao diff final,
+e `node fixture-sandbox/slug.test.js` e `git diff --check` passaram.
+
+[fato] O cenário cobriu uma fixture sintética e o code review estático. A
+compatibilidade com consumidores e slugs persistidos ficou fora da verificação.
+Nenhum commit, push ou gravação no ai-memory fez parte do teste.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
