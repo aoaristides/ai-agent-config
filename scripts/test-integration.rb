@@ -903,9 +903,33 @@ class IntegrationTest < Minitest::Test
     assert(errors.any? { |error| error.start_with?('hook inválido em adapters/claude/hooks.yaml') })
   end
 
-  def install_user(home, *args)
+  def install_user(home, *args, agents: 'claude')
     Open3.capture2e({ 'HOME' => home }, 'ruby', File.join(@root, 'scripts/install-agents.rb'),
-                    '--user', '--agents', 'claude', *args)
+                    '--user', '--agents', agents, *args)
+  end
+
+  def test_clean_user_installation_applies_global_review_authorization
+    home = File.join(@temp, 'personal-cross-review')
+    FileUtils.mkdir_p(home)
+    agents = 'codex,claude,antigravity'
+    _, status = install_user(home, agents: agents)
+    assert status.success?
+    assert_empty Dir.children(home)
+
+    output, status = install_user(home, '--apply', agents: agents)
+    assert status.success?, output
+    %w[.codex/AGENTS.md .claude/CLAUDE.md .gemini/GEMINI.md].each do |relative|
+      rules = File.read(File.join(home, relative))
+      assert_match(/<!-- ai-agent-config:begin -->.*## Autorização global de revisão cruzada.*<!-- ai-agent-config:end -->/m, rules)
+      assert_includes rules, '| Codex | Claude Code |'
+      assert_includes rules, '| Claude Code | Codex |'
+      assert_includes rules, '| Antigravity | Codex |'
+      assert_includes rules, 'aprovação pontual (`require_escalated`)'
+    end
+
+    output, status = install_user(home, '--apply', agents: agents)
+    assert status.success?, output
+    assert_includes output, '0 alteração(ões)'
   end
 
   def test_user_installation_links_and_registers_claude_hook_preserving_settings
@@ -1047,6 +1071,9 @@ class IntegrationTest < Minitest::Test
     refute File.exist?(File.join(project, 'GEMINI.md'))
     antigravity_rules = File.read(File.join(project, '.agents/rules/ai-agent-config.md'))
     assert_match(/\A---\ntrigger: always_on\n/, antigravity_rules)
+    [File.read(rules), File.read(File.join(project, 'CLAUDE.md')), antigravity_rules].each do |content|
+      refute_includes content, '## Autorização global de revisão cruzada'
+    end
     assert_equal source_skill_names.length, Dir[File.join(project, '.agents', 'skills', '*')].length
     assert_equal File.realpath(File.join(@root, 'skills', 'mentor-tecnico')),
                  File.realpath(File.join(project, '.claude', 'skills', 'mentor-tecnico'))

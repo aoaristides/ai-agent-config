@@ -25,8 +25,10 @@ em uma implementação independente.
    revisão cruzada para concluir a entrega, inclusive mudanças pequenas e
    pedidos diretos ao implementador. Nesses casos, use a seção de revisão cruzada
    de `workflows/delivery-orchestration.md`. Use `scripts/dispatch-review.rb`
-   quando o projeto autorizar o envio automatizado ao host selecionado. Use o
-   handoff manual quando o despacho estiver indisponível ou não autorizado.
+   quando houver autorização para enviar ao host selecionado, pela regra do
+   projeto ou pela autorização global aplicável do perfil pessoal. Use o
+   handoff manual nos limites de compartilhamento quando o despacho estiver
+   indisponível ou não autorizado.
    Aplique a mesma seção ao retomar um handoff de revisão cruzada.
 3. Para uma etapa de planejamento substancial, decisão de arquitetura ou revisão
    crítica, resolva `--phase plan`. Para implementação com escopo e aceite

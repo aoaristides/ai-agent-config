@@ -411,6 +411,30 @@ architecture review, troubleshooting ou código de produção. Os hooks e o MCP
 do ai-memory ficaram desativados na cópia de teste. Nenhum commit, push ou
 gravação no ai-memory fez parte do cenário.
 
+## Instalação limpa das autorizações globais — 2026-12-28 UTC
+
+[fato] Em um diretório de usuário descartável e vazio, o teste de integração
+executou primeiro o instalador em modo de plano e confirmou que o diretório
+permaneceu vazio. Com `--user --agents codex,claude,antigravity --apply`, o
+instalador incluiu o módulo `config/user-cross-review.md` dentro do bloco
+gerenciado de `.codex/AGENTS.md`, `.claude/CLAUDE.md` e `.gemini/GEMINI.md`.
+Os três perfis continham as rotas Codex → Claude Code, Claude Code → Codex e
+Antigravity → Codex e a regra de aprovação pontual no Codex Desktop.
+
+[fato] A segunda execução de `--user` com as mesmas opções reportou zero
+alterações. Em outro diretório descartável, a instalação com `--project`
+aplicou o contexto compartilhado sem a seção de autorização pessoal. A
+verificação incluiu o `AGENTS.md`, o `CLAUDE.md` que importa o contexto
+compartilhado e a regra do Antigravity em `.agents/rules/ai-agent-config.md`.
+A validação estrutural e a suíte de integração passaram com 90 testes,
+491 asserções e nenhuma falha.
+
+[fato] O teste verificou os arquivos gerados pelo instalador. Não abriu
+sessões dos clientes com esses perfis recém-instalados, não executou
+despachos a partir deles e não testou a atualização dos três perfis reais
+com autorizações manuais preexistentes. Nenhum commit, push ou gravação no
+ai-memory fez parte da validação.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em

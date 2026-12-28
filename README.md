@@ -303,6 +303,13 @@ Se os destinos estiverem corretos, aplique o mesmo plano:
 ruby scripts/install-agents.rb --user --agents codex,claude,antigravity --apply
 ```
 
+A instalação pessoal inclui as [autorizações globais de revisão cruzada](config/user-cross-review.md)
+para as rotas Codex → Claude Code, Claude Code → Codex e Antigravity → Codex.
+Restrições do projeto e permissões do host continuam valendo. O modo
+`--project` instala apenas o contexto aplicável ao projeto.
+Em perfis existentes, o instalador preserva as regras pessoais fora do bloco
+gerenciado, inclusive autorizações locais adicionadas anteriormente.
+
 O instalador cria links para todas as skills da fonte, incluindo
 `mentor-aprendizado`. Para instalar somente essa skill manualmente, escolha
 apenas o diretório do agente desejado:

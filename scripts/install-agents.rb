@@ -38,7 +38,7 @@ module AgentInstallation
     base = options[:project] ? File.realpath(options[:project]) : File.realpath(Dir.home)
     context_for = lambda do |agent|
       adapter = { 'cursor' => 'codex' }.fetch(agent, agent)
-      compiled = ContextCompiler.render(root: root, adapter: adapter, root_label: root)
+      compiled = ContextCompiler.render(root: root, adapter: adapter, root_label: root, user: options.fetch(:user, false))
       "#{BEGIN_MARK}\n#{compiled}\nDestino padrão das trilhas pessoais: `#{root}/learning/`; " \
         "o pedido do usuário prevalece.\n#{END_MARK}\n"
     end

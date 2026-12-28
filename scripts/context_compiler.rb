@@ -24,8 +24,11 @@ module ContextCompiler
 
     modules = data['modules']
     raise ConfigError, 'modules deve ser uma lista não vazia' unless modules.is_a?(Array) && !modules.empty?
-    modules.each { |relative| existing_path(root, relative) }
-    raise ConfigError, 'modules contém duplicatas' unless modules.uniq == modules
+    user_modules = data.fetch('user_modules', [])
+    raise ConfigError, 'user_modules deve ser uma lista' unless user_modules.is_a?(Array)
+    all_modules = modules + user_modules
+    all_modules.each { |relative| existing_path(root, relative) }
+    raise ConfigError, 'modules e user_modules contêm duplicatas' unless all_modules.uniq == all_modules
 
     adapters = data['adapters']
     raise ConfigError, 'adapters deve ser um mapping não vazio' unless adapters.is_a?(Hash) && !adapters.empty?
@@ -36,19 +39,21 @@ module ContextCompiler
       relative_path(root, adapter['output'])
     end
 
-    { 'root' => root, 'max_bytes' => max_bytes, 'modules' => modules, 'adapters' => adapters }
+    { 'root' => root, 'max_bytes' => max_bytes, 'modules' => modules,
+      'user_modules' => user_modules, 'adapters' => adapters }
   rescue Psych::Exception => e
     raise ConfigError, "YAML inválido no manifesto: #{e.class}"
   rescue Errno::ENOENT, Errno::EACCES => e
     raise ConfigError, "manifesto ou recurso ilegível: #{e.message}"
   end
 
-  def self.render(root:, adapter:, root_label: nil)
+  def self.render(root:, adapter:, root_label: nil, user: false)
     config = load_config(root)
     adapter_config = config['adapters'][adapter]
     raise ConfigError, "adapter desconhecido: #{adapter}" unless adapter_config
 
-    sections = config['modules'].map do |relative|
+    modules = user ? config['user_modules'] + config['modules'] : config['modules']
+    sections = modules.map do |relative|
       content = File.read(existing_path(config['root'], relative), encoding: 'UTF-8').strip
       "<!-- source: #{relative} -->\n#{content}"
     end

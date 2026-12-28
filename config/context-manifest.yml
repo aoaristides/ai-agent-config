@@ -8,6 +8,8 @@ modules:
   - core/output-contracts.md
   - core/review-taxonomy.md
   - context-index.md
+user_modules:
+  - config/user-cross-review.md
 adapters:
   codex:
     template: adapters/templates/codex.md
