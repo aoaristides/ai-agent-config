@@ -80,14 +80,38 @@ com IDs de tarefa, host, etapa e SHA-256 conferidos.
 idêntica da fixture, o cliente revisor simulado saiu com código 23 no despacho
 de code review. O IDE recebeu `manual_required`, manteve a etapa pendente
 sem parecer e indicou o Codex, o responsável `code-reviewer` e o mesmo envelope
-`falha/review/handoff-code-review.md` para a passagem manual. O teste do
-fallback terminou na oferta do handoff.
+`falha/review/handoff-code-review.md` para a passagem manual. Nesta execução,
+o fallback foi verificado até a oferta do handoff.
 
 [fato] O teste ficou restrito à fixture, com análise estática pelo revisor.
 Os hooks do ai-memory e o acesso direto ao MCP foram pausados no Antigravity
 durante o teste. Os dois arquivos de configuração global foram restaurados e
 conferidos byte a byte com os originais. Nenhuma gravação foi feita no
 ai-memory e a migração não foi repetida.
+
+## Fallback manual de ponta a ponta no Antigravity IDE — 2026-12-28 UTC
+
+[fato] Uma sessão independente do Codex recebeu o mesmo envelope
+`falha/review/handoff-code-review.md`, da tarefa
+`checkout-code-review-falha`, e emitiu um novo parecer de code review sobre
+o diff `bf52d443e4c1`. O parecer apontou dois bloqueantes, a omissão do
+primeiro item na soma e a troca do retorno inteiro por um objeto, que
+quebrou o consumidor legado. Também sugeriu alinhar os testes ao contrato
+público vigente.
+
+[fato] O parecer `falha/review/parecer-manual-codex.json` foi entregue à mesma
+conversa do orquestrador no Antigravity IDE 2.10.0. O orquestrador conferiu
+tarefa, host e etapa, recalculou os SHA-256 do envelope e do diff e registrou
+o recebimento em `falha/review/recebimento-manual.md`. O code review passou
+de pendente para concluído, e os dois bloqueantes impediram o aceite da
+fixture. O histórico do despacho automático preservou `manual_required`.
+
+[fato] O teste cobriu uma fixture sintética e uma etapa de code review
+por análise estática. A fixture permaneceu intacta e não houve novo
+despacho automático. Os hooks do ai-memory e o acesso direto ao MCP no
+Antigravity foram pausados durante a devolução. Os dois arquivos globais
+foram restaurados e conferidos byte a byte com os originais. Nenhuma
+gravação foi feita no ai-memory e a migração não foi repetida.
 
 ## Revalidação depois de corrigir os bloqueantes — 2026-12-27 UTC
 
