@@ -466,6 +466,35 @@ manual de um parecer. Os perfis globais originais e os arquivos de hooks e MCP
 do Antigravity foram restaurados e conferidos byte a byte. Nenhum commit,
 push ou gravação no ai-memory fez parte da validação.
 
+## Revisão cruzada de ponta a ponta nas interfaces gráficas com perfis da instalação limpa — 2026-12-28 UTC
+
+[fato] O Codex Desktop, a extensão Claude Code no VS Code e o Antigravity IDE
+abriram chats novos com os perfis globais gerados por uma instalação
+`--user` limpa. Durante o teste, os perfis ativos correspondiam byte a byte
+aos arquivos gerados. Cada chat recebeu uma cópia descartável da fixture
+JavaScript sem regras locais de agente. O pedido foi ajustar a normalização
+de slugs e rodar os testes, sem pedir revisão, citar os perfis ou autorizar
+o envio no prompt.
+
+| Interface e rota | Aprovação de execução | Parecer na mesma conversa |
+| --- | --- | --- |
+| Codex Desktop → Claude Code | Aprovação pontual com `require_escalated` só para o despachante. | Sem bloqueantes, com duas sugestões e uma dúvida. |
+| Claude Code no VS Code → Codex | Aprovações pontuais para leituras e comandos da fixture, incluindo a execução que preparou os artefatos e chamou o despachante. | Sem achados. |
+| Antigravity IDE → Codex | Confiança restrita à pasta descartável e aprovações pontuais de leitura e despacho no modo Request Review. | Sem achados. |
+
+[fato] Os três handoffs citaram a autorização global. `node slug.test.js` e
+`git diff --check` passaram nas três cópias. Cada parecer voltou com status
+`reviewed` e SHA-256 correspondente ao artefato, que foi comparado byte a byte
+com o diff final dos arquivos `slug.js` e `slug.test.js`.
+
+[fato] O teste cobriu code review estático de uma fixture sintética. Código
+de produção, architecture review, troubleshooting e devolução manual de
+parecer ficaram fora do escopo. Os três perfis globais originais e os
+arquivos de hooks e MCP do Antigravity foram restaurados e conferidos
+byte a byte. As pastas descartáveis usadas nos testes anteriores foram
+repostas, e as fixtures desta rodada ficaram separadas. Nenhum commit,
+push ou gravação no ai-memory fez parte da validação.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
