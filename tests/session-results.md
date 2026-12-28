@@ -200,6 +200,27 @@ caminho de aceite quanto o fallback na mesma configuração de permissões.
 idênticos aos da fixture. O teste mediu o code review de uma mudança interna,
 com triagem de arquitetura e troubleshooting sem gatilhos na implementação.
 
+## Claude Code → Codex com autorização do projeto — 2026-12-28 UTC
+
+[fato] Uma sessão nova do Claude Code 2.1.352 rodou em uma cópia temporária do
+repositório com o `CLAUDE.md` idêntico ao arquivo local. O pedido foi ajustar uma
+função JavaScript da fixture para ignorar espaços nas bordas, cobrir a mudança
+com testes e conduzir a entrega até o aceite. O prompt não autorizava o envio
+ao Codex. O handoff citou o `CLAUDE.md` do projeto como fonte dessa autorização.
+
+[fato] Os quatro casos da fixture passaram. O Claude Code chamou o Codex por
+`scripts/dispatch-review.rb --apply` e recebeu `review_received` com um parecer
+novo. O SHA-256 do parecer coincidiu com o diff atual. O orquestrador aceitou a
+entrega após ler o parecer, que não trouxe bloqueantes e apontou uma dúvida
+sobre entradas compostas somente por espaços.
+
+[fato] O cenário cobriu o code review automático de uma fixture sintética.
+A sessão headless usou permissões de terminal específicas para o teste.
+Uma sessão interativa ainda pode pedir aprovação para executar o comando.
+Architecture review, troubleshooting e fallback manual ficaram fora deste
+cenário. Os hooks e o MCP foram desativados para a sessão de teste. Nenhum
+commit, push ou operação no ai-memory fez parte do teste.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
