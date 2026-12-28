@@ -26,6 +26,16 @@ contexto compartilhado selecionado no manifesto.
 6. Gere adaptadores a partir de `config/context-manifest.yml`; não mantenha
    versões independentes das mesmas regras por host.
 
+## Autorização de revisão cruzada
+
+Neste repositório, o Codex está autorizado a enviar automaticamente ao Claude
+Code o diff das mudanças que implementar e as evidências sanitizadas
+necessárias à revisão cruzada, conforme `workflows/delivery-orchestration.md`.
+Limite o envio aos arquivos e trechos pertinentes à tarefa. Exclua segredos,
+dados pessoais e logs brutos.
+
+Se o despacho falhar, ofereça o handoff manual e mantenha a revisão pendente.
+
 ## Limites e fontes de verdade
 
 - `skills/` é a fonte canônica das skills distribuídas por este repositório.

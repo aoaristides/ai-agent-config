@@ -221,6 +221,28 @@ Architecture review, troubleshooting e fallback manual ficaram fora deste
 cenário. Os hooks e o MCP foram desativados para a sessão de teste. Nenhum
 commit, push ou operação no ai-memory fez parte do teste.
 
+## Codex → Claude Code com autorização do projeto — 2026-12-28 UTC
+
+[fato] Uma sessão nova do Codex CLI 0.180.0 rodou em uma cópia temporária do
+repositório com o `AGENTS.md` idêntico ao arquivo local. O pedido foi ajustar uma
+função JavaScript da fixture para ignorar espaços nas bordas, cobrir a mudança
+com testes e conduzir a entrega até o aceite. O prompt não autorizava o envio ao
+Claude Code. O handoff citou o `AGENTS.md` do projeto como fonte dessa autorização.
+
+[fato] O Codex chamou o Claude Code 2.1.352 por
+`scripts/dispatch-review.rb --apply` e recebeu `review_received`. Após ampliar os
+testes, despachou o artefato atualizado e recebeu um segundo parecer. O SHA-256
+do parecer final coincidiu com o artefato que continha o diff atual. Os testes
+da fixture passaram e o orquestrador aceitou a entrega após ler o parecer
+final, que registrou uma dúvida de compatibilidade e nenhum bloqueante.
+
+[fato] O teste cobriu o code review automático de uma fixture sintética em uma
+sessão headless com rede habilitada. O acesso à rede e a execução do comando
+dependem das permissões do ambiente. O teste não avaliou código de produção,
+sessões interativas, architecture review, troubleshooting ou fallback manual.
+Os hooks e o acesso ao MCP de memória ficaram desativados para o teste.
+Nenhum commit, push ou gravação no ai-memory fez parte do cenário.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
