@@ -388,6 +388,29 @@ e `node fixture-sandbox/slug.test.js` e `git diff --check` passaram.
 compatibilidade com consumidores e slugs persistidos ficou fora da verificação.
 Nenhum commit, push ou gravação no ai-memory fez parte do teste.
 
+## Reteste do Codex Desktop com aprovação pontual no AGENTS.md — 2026-12-28 UTC
+
+[fato] Em um chat novo do Codex Desktop, uma cópia descartável carregou a
+regra do `AGENTS.md` para solicitar aprovação pontual somente para o despacho
+ao Claude Code. O pedido foi ajustar a normalização de uma função JavaScript,
+adicionar testes e concluir a entrega. O prompt não mencionou o `AGENTS.md` nem
+autorizou o envio.
+
+[fato] O Codex preparou o handoff, o diff e o SHA-256 no sandbox e fez uma
+única solicitação de aprovação pontual para rodar
+`scripts/dispatch-review.rb --apply`. A rede permaneceu restrita no sandbox dos
+demais comandos. O primeiro despacho aprovado retornou `review_received` na
+mesma conversa. O parecer do Claude Code tinha status `reviewed`, uma sugestão
+e um `nit`, sem bloqueantes. O SHA-256 correspondeu ao diff final dos dois
+arquivos. Os testes da fixture, `git diff --check` e os 89 testes de integração
+do repositório passaram.
+
+[fato] O reteste cobriu code review estático de uma fixture sintética no Codex
+Desktop. Este cenário não exercitou recusa da aprovação, fallback manual,
+architecture review, troubleshooting ou código de produção. Os hooks e o MCP
+do ai-memory ficaram desativados na cópia de teste. Nenhum commit, push ou
+gravação no ai-memory fez parte do cenário.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em

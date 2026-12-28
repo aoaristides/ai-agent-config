@@ -34,7 +34,14 @@ necessárias à revisão cruzada, conforme `workflows/delivery-orchestration.md`
 Limite o envio aos arquivos e trechos pertinentes à tarefa. Exclua segredos,
 dados pessoais e logs brutos.
 
-Se o despacho falhar, ofereça o handoff manual e mantenha a revisão pendente.
+No Codex Desktop, prepare o handoff, o diff e o SHA-256 no sandbox. Para o
+despacho ao Claude Code, solicite aprovação pontual (`require_escalated`)
+somente para executar `ruby scripts/dispatch-review.rb --apply` com os artefatos
+conferidos. Justifique a necessidade do login local e da rede do revisor.
+Mantenha os demais comandos no sandbox e não salve uma permissão permanente.
+
+Se a aprovação não estiver disponível ou o despacho falhar, ofereça o handoff
+manual e mantenha a revisão pendente.
 
 ## Limites e fontes de verdade
 
