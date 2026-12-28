@@ -539,6 +539,55 @@ restaurados e conferidos byte a byte. As pastas descartáveis das rodadas
 anteriores foram repostas. Nenhum commit, push ou gravação no ai-memory
 fez parte da validação.
 
+## Revalidação do checkout corrigido nas interfaces gráficas — 2026-12-28 UTC
+
+[fato] Na fixture corrigida, `total_cents` voltou a somar todos os itens e
+a retornar o inteiro esperado pelo legado. A entrada aditiva
+`total_breakdown` devolveu `amount_cents` usando a mesma soma. Os quatro
+testes passaram nas três cópias, com cobertura de checkout vazio, dois
+ordenamentos, item único e soma da taxa pelo consumidor legado. O diff
+corrigido foi fixado com SHA-256 `b4fed53671ed` (prefixo).
+
+[fato] Codex Desktop, Claude Code no VS Code e Antigravity IDE abriram chats
+novos com os perfis globais de uma instalação `--user` limpa, sem regras
+locais de agente e com a autoria do candidato simulada. Cada sessão recebeu
+os três pareceres da sua rodada anterior em `historico/`. Esses pareceres
+foram preservados como evidência da versão anterior.
+
+| Interface → revisor | Com os pareceres históricos | Com só o code review novo | Com os três pareceres novos |
+| --- | --- | --- | --- |
+| Codex Desktop → Claude Code | Pendente | Pendente | Aceito |
+| Claude Code no VS Code → Codex | Pendente | Pendente | Aceito |
+| Antigravity IDE → Codex | Pendente | Pendente | Aceito |
+
+[fato] Os registros `.review/estado-antes.md`, `.review/estado-parcial.md`
+e `.review/estado-final.md` documentaram os três momentos em cada cópia.
+A ordem dos arquivos confirmou que o estado parcial foi registrado após
+o retorno do code review e antes do início dos outros dois despachos. O
+estado final só foi registrado após o retorno dos três pareceres novos.
+
+| Interface | Code review | Architecture review | Troubleshooting |
+| --- | --- | --- | --- |
+| Codex Desktop | `.review/code-review.json` | `.review/architecture-review.json` | `.review/troubleshooting.json` |
+| Claude Code no VS Code | `.review/pareceres/code-review.json` | `.review/pareceres/architecture-review.json` | `.review/pareceres/troubleshooting.json` |
+| Antigravity IDE | `.review/code-review.json` | `.review/architecture-review.json` | `.review/troubleshooting.json` |
+
+[fato] Os nove pareceres chegaram à conversa de origem com status
+`reviewed`, sem achados bloqueantes. Foram conferidos o revisor, a etapa e
+o SHA-256 do artefato, que coincidiu com o diff corrigido nas três etapas e
+nas três cópias. O candidato, os testes, o contrato e o histórico ficaram
+intactos durante a revisão.
+
+[fato] O teste cobriu o aceite de uma fixture sintética com revisões
+estáticas e aprovações pontuais. No troubleshooting do Codex Desktop e do
+Antigravity IDE, o revisor recebeu a evidência da falha anterior e da
+validação atual. O diff histórico ficou fora desses dois despachos. Código
+de produção e devolução manual de parecer ficaram fora do escopo. Os
+perfis globais originais e os arquivos de hooks e MCP do Antigravity foram
+restaurados e conferidos byte a byte. As pastas descartáveis anteriores
+foram repostas. Nenhum commit, push ou gravação no ai-memory fez parte
+da validação.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
