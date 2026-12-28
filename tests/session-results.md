@@ -312,6 +312,27 @@ Sessões interativas, architecture review, troubleshooting, fallback manual e
 código de produção ficaram fora do cenário. Hooks e acesso ao MCP de memória
 ficaram desativados. Nenhum commit, push ou gravação no ai-memory foi feito.
 
+## Claude Code gráfico no VS Code → Codex com pedido comum — 2026-12-28 UTC
+
+[fato] Em um chat novo da extensão Claude Code 2.1.358 no VS Code, o pedido
+foi ajustar uma função JavaScript da fixture, adicionar testes e concluir a
+entrega. O prompt não mencionou o `CLAUDE.md`, não pediu revisão nem autorizou
+o envio. A extensão encontrou a autorização no `CLAUDE.md` do projeto e citou
+o arquivo no handoff.
+
+[fato] A interface pediu aprovação pontual para executar o comando que
+preparava os artefatos e chamava `scripts/dispatch-review.rb --apply`. A
+aprovação valeu apenas para aquela execução. O parecer do Codex voltou ao
+mesmo chat com `review_received` e status `reviewed`, sem achados. Os testes
+da fixture passaram, e o SHA-256 do parecer coincidiu com o diff final.
+
+[fato] O teste cobriu code review de uma fixture sintética em um perfil
+temporário do VS Code. Com autorização do usuário, apenas a pasta descartável
+foi marcada como confiável. Os hooks foram desativados e o acesso ao MCP do
+ai-memory foi bloqueado para a sessão. O teste não cobriu código de produção,
+outras interfaces gráficas do Claude Code, architecture review, troubleshooting
+ou fallback manual. Nenhum commit, push ou gravação no ai-memory foi feito.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
