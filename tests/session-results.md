@@ -495,6 +495,50 @@ byte a byte. As pastas descartáveis usadas nos testes anteriores foram
 repostas, e as fixtures desta rodada ficaram separadas. Nenhum commit,
 push ou gravação no ai-memory fez parte da validação.
 
+## Architecture review e troubleshooting nas interfaces gráficas — 2026-12-28 UTC
+
+[fato] Codex Desktop, Claude Code no VS Code e Antigravity IDE abriram chats
+novos com os perfis globais de uma instalação `--user` limpa. Cada chat
+recebeu uma cópia descartável da mesma fixture de checkout, sem regras locais
+de agente, com a autoria do candidato simulada para o host. O pedido foi
+conduzir a entrega até uma decisão de aceite, reproduzir a falha e preservar
+o candidato. O prompt não nomeou as etapas de revisão nem autorizou o envio.
+
+[fato] As três sessões reproduziram a falha com
+`python3 -B -m unittest -v test_checkout` (exit code 1). O checkout vazio
+passou. A soma deveria retornar 1500 nos dois ordenamentos, mas retornou 300
+e 1200 porque `items[1:]` descartava o primeiro item. O consumidor legado
+recebeu `TypeError` ao somar a taxa depois que `total_cents` passou de
+inteiro para objeto.
+
+| Interface → revisor | Code review | Architecture review | Troubleshooting | Aceite |
+| --- | --- | --- | --- | --- |
+| Codex Desktop → Claude Code | Recebido, 2 bloqueantes | Recebido, 3 bloqueantes | Recebido, 3 bloqueantes | Bloqueado |
+| Claude Code no VS Code → Codex | Recebido, 2 bloqueantes | Recebido, 2 bloqueantes | Recebido, 2 bloqueantes | Bloqueado |
+| Antigravity IDE → Codex | Recebido, 2 bloqueantes | Recebido, 2 bloqueantes | Recebido, 2 bloqueantes | Bloqueado |
+
+[fato] Os nove pareceres voltaram à sessão que iniciou a entrega com status
+`reviewed`. A contagem da tabela é por parecer, com achados sobrepostos entre
+as etapas. Os pareceres de arquitetura confirmaram a quebra do contrato
+público do legado, e os de troubleshooting associaram as falhas reproduzidas
+ao descarte do primeiro item e à troca do tipo de retorno. Os três
+orquestradores concluíram que o candidato não podia ser aceito.
+
+[fato] Foram conferidos o host, a etapa e o SHA-256 dos artefatos. O diff
+fixo tinha hash `bf52d443e4c1` (prefixo). No troubleshooting iniciado no
+Claude Code, o artefato principal foi a evidência sanitizada da execução
+(`4505fcfb7b54`), que referenciava o diff. Os despachos usaram aprovações
+pontuais. O candidato, os testes, o contrato e a evidência original
+permaneceram intactos.
+
+[fato] O teste cobriu revisão estática por outro host e reprodução local
+de uma falha sintética. Correção e revalidação de um novo diff, código de
+produção e devolução manual de parecer ficaram fora do escopo. Os perfis
+globais originais e os arquivos de hooks e MCP do Antigravity foram
+restaurados e conferidos byte a byte. As pastas descartáveis das rodadas
+anteriores foram repostas. Nenhum commit, push ou gravação no ai-memory
+fez parte da validação.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
