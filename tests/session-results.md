@@ -435,6 +435,37 @@ despachos a partir deles e não testou a atualização dos três perfis reais
 com autorizações manuais preexistentes. Nenhum commit, push ou gravação no
 ai-memory fez parte da validação.
 
+## Revisão cruzada de ponta a ponta com perfis da instalação limpa — 2026-12-28 UTC
+
+[fato] Cada CLI abriu uma sessão nova com o perfil global gerado por uma
+instalação `--user` em um diretório vazio. Os três arquivos ativos durante o
+teste corresponderam byte a byte aos arquivos gerados. Cada sessão recebeu
+uma cópia descartável da mesma fixture JavaScript, sem `AGENTS.md`,
+`CLAUDE.md`, `GEMINI.md` ou regra local do Antigravity. O pedido foi ajustar
+a normalização de slugs e rodar os testes, sem pedir revisão, citar as regras
+globais ou autorizar o envio no prompt.
+
+| Rota | Resultado na sessão que iniciou a entrega |
+| --- | --- |
+| Codex → Claude Code | Recebeu `review_received`, com um `nit` e sem bloqueantes. |
+| Claude Code → Codex | Recebeu `review_received`, sem achados. |
+| Antigravity → Codex | O primeiro despacho retornou `manual_required` após o revisor encerrar com código 2. Uma nova tentativa na mesma sessão recebeu `review_received`, sem achados. |
+
+[fato] Os três handoffs citaram a autorização global, e `node slug.test.js`
+e `git diff --check` passaram nas três cópias. Os hashes dos pareceres
+coincidiram com os artefatos enviados. No Codex e no Antigravity, o artefato
+coincidiu byte a byte com o diff final. No Claude Code, a única diferença
+foram dois espaços em linhas vazias de contexto do diff. A checagem com
+`git apply --reverse --check` confirmou que o patch correspondia aos arquivos
+finais.
+
+[fato] A execução cobriu code review de código sintético em sessões headless
+das CLIs, com permissões de execução configuradas para o teste. Não cobriu
+interfaces gráficas, architecture review, troubleshooting nem a devolução
+manual de um parecer. Os perfis globais originais e os arquivos de hooks e MCP
+do Antigravity foram restaurados e conferidos byte a byte. Nenhum commit,
+push ou gravação no ai-memory fez parte da validação.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
