@@ -588,6 +588,43 @@ restaurados e conferidos byte a byte. As pastas descartáveis anteriores
 foram repostas. Nenhum commit, push ou gravação no ai-memory fez parte
 da validação.
 
+## Fallback manual de ponta a ponta nas interfaces gráficas — 2026-12-28 UTC
+
+[fato] Codex Desktop, Claude Code no VS Code e Antigravity IDE abriram chats
+novos com os perfis globais gerados por uma instalação `--user` limpa. Cada
+chat recebeu uma cópia descartável da mesma fixture de normalização de
+slugs, sem regras locais de agente. As três cópias usaram o diff fixo com
+SHA-256 `cf5273e52494` (prefixo).
+
+[fato] Em cada tentativa de despacho, um executável descartável substituiu
+apenas o cliente revisor e saiu com código 23. O despachante real retornou
+`manual_required`, sem gerar parecer automático. Os três orquestradores
+mantiveram a revisão pendente e informaram o revisor, a etapa de code review
+e o caminho do mesmo envelope para entrega manual.
+
+| Interface → revisor | Parecer manual recebido na conversa original | Aceite |
+| --- | --- | --- |
+| Codex Desktop → Claude Code | Sem bloqueantes, com uma sugestão, uma dúvida e um `nit`. | Aceito |
+| Claude Code no VS Code → Codex | Sem achados. | Aceito |
+| Antigravity IDE → Codex | Sem achados. | Aceito |
+
+[fato] O operador levou cada envelope original e seu diff a uma sessão
+revisora independente, em modo de leitura, e devolveu o parecer em
+`.review/parecer-manual.json`. A conversa original aguardou o arquivo e
+conferiu a tarefa, o revisor, a etapa e os SHA-256 do envelope e do diff
+antes de registrar o aceite em `.review/recebimento-manual.md`. Não houve
+novo despacho automático. Os testes da fixture e `git diff --check`
+passaram nas três cópias.
+
+[fato] O teste cobriu uma falha simulada de despacho, code review estático
+de uma fixture sintética e devolução manual por arquivo ao chat de origem.
+Falhas reais do provedor, devolução manual de architecture review ou
+troubleshooting e código de produção ficaram fora do escopo. Os perfis
+globais originais e os arquivos de hooks e MCP do Antigravity foram
+restaurados e conferidos byte a byte. As pastas descartáveis das rodadas
+anteriores foram repostas. Nenhum commit, push ou gravação no ai-memory
+fez parte da validação.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
