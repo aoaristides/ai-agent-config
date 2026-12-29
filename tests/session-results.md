@@ -625,6 +625,42 @@ restaurados e conferidos byte a byte. As pastas descartáveis das rodadas
 anteriores foram repostas. Nenhum commit, push ou gravação no ai-memory
 fez parte da validação.
 
+## Armazenamento dos pareceres nas interfaces gráficas — 2026-12-29 UTC
+
+[fato] O operador executou o despacho automático em três cópias descartáveis
+da fixture de normalização de slugs e refez o handoff manual em três cópias
+novas. Cada cópia começou apenas com `*.tmp` no `.gitignore` e sem a pasta
+`.review/`. As raízes foram `/private/tmp/review-gui.Aln1Fq6c` para o
+despacho automático e `/private/tmp/review-gui-manual.xXVYfGvZ` para o
+handoff manual.
+
+| Interface de origem | Revisor | Pareceres automáticos | Pareceres manuais |
+| --- | --- | --- | --- |
+| Codex Desktop | Claude Code | 1 | 1 |
+| Claude Code no VS Code | Codex | 2 | 1, com correção de sintaxe JSON |
+| Antigravity IDE | Codex | 1 | 1 |
+
+[fato] Todos os sete pareceres de code review ficaram em
+`.review/pareceres/`. Cada um dos seis arquivos `.gitignore` tinha exatamente
+uma linha `/.review/pareceres/` e preservou a regra `*.tmp`.
+`git check-ignore -v` confirmou a aplicação da regra da raiz aos sete
+arquivos. Os quatro pareceres automáticos tinham o SHA-256 do respectivo
+diff salvo no projeto.
+
+[fato] O parecer manual do Claude Code no VS Code,
+`.review/pareceres/normalize-slug-code-review-v1-codex.json`, foi salvo no
+destino correto, mas o parser recusou o JSON na linha 12, coluna 212.
+A correção escapou apenas duas aspas internas de um exemplo, preservando
+o texto do parecer. Após a correção, os sete arquivos foram lidos como
+objetos JSON válidos, e o parecer corrigido continuou ignorado pela regra
+única do projeto.
+
+[fato] A conferência foi feita nos artefatos locais após as rodadas nas
+interfaces. Ela verificou os caminhos, a sintaxe dos arquivos, a regra do
+Git e os hashes dos diffs automáticos. Os estados de aceite nos chats e
+o reuso de um mesmo despacho não foram revalidados. Nenhum commit, push
+ou gravação no ai-memory fez parte da conferência.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
