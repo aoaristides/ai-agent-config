@@ -13,6 +13,8 @@ module ReviewDispatch
   class Error < StandardError; end
 
   ROOT = File.expand_path('..', __dir__)
+  REPORT_DIRECTORY = %w[.review pareceres].freeze
+  REPORT_IGNORE_RULE = "/#{REPORT_DIRECTORY.join('/')}/".freeze
   ROUTES = {
     'codex' => %w[claude antigravity],
     'claude' => %w[codex antigravity],
@@ -41,11 +43,11 @@ module ReviewDispatch
   def self.run(argv)
     options = { evidence: [], unavailable: [], timeout: 180 }
     parser = OptionParser.new do |opts|
-      opts.banner = 'Uso: ruby scripts/dispatch-review.rb --handoff ARQUIVO --artifact ARQUIVO --sha256 HASH --report ARQUIVO [--evidence ARQUIVO] [--apply]'
+      opts.banner = 'Uso: ruby scripts/dispatch-review.rb --handoff ARQUIVO --artifact ARQUIVO --sha256 HASH [--report NOME.json] [--evidence ARQUIVO] [--apply]'
       opts.on('--handoff ARQUIVO') { |value| options[:handoff] = value }
       opts.on('--artifact ARQUIVO') { |value| options[:artifact] = value }
       opts.on('--sha256 HASH') { |value| options[:sha256] = value }
-      opts.on('--report ARQUIVO') { |value| options[:report] = value }
+      opts.on('--report NOME.json', 'Nome opcional dentro de .review/pareceres/') { |value| options[:report] = value }
       opts.on('--evidence ARQUIVO') { |value| options[:evidence] << value }
       opts.on('--unavailable HOSTS', Array) { |value| options[:unavailable].concat(value) }
       opts.on('--timeout SEGUNDOS', Integer) { |value| options[:timeout] = value }
@@ -53,7 +55,7 @@ module ReviewDispatch
       opts.on('-h', '--help') { puts opts; return 0 }
     end
     parser.parse!(argv)
-    unless argv.empty? && %i[handoff artifact sha256 report].all? { |key| options[key] }
+    unless argv.empty? && %i[handoff artifact sha256].all? { |key| options[key] }
       raise Error, parser.banner
     end
     raise Error, 'timeout deve ser positivo' unless options[:timeout].positive?
@@ -65,11 +67,6 @@ module ReviewDispatch
     artifact_sha = Digest::SHA256.hexdigest(inputs.fetch(options[:artifact]))
     raise Error, 'o hash do artefato diverge da versão solicitada' unless artifact_sha == options[:sha256]
 
-    output_dir = inside_project(project, File.dirname(options[:report]))
-    report = File.join(output_dir, File.basename(options[:report]))
-    raise Error, 'o relatório deve ter extensão .json' unless File.extname(report) == '.json'
-    raise Error, 'o relatório coincide com uma entrada' if input_names.any? { |name| inside_project(project, name) == report }
-
     metadata['artifact'] = options[:artifact]
     metadata['artifact_sha256'] = artifact_sha
     owner, workflow, *skills = STAGES.fetch(metadata.fetch('stage'))
@@ -79,7 +76,15 @@ module ReviewDispatch
     metadata['model'] = model
     digest = Digest::SHA256.hexdigest(JSON.generate([metadata, inputs, policy, REVIEW_INSTRUCTIONS]))
     metadata['input_sha256'] = digest
+    report_name = options[:report] || "#{workflow}-#{metadata.fetch('reviewer')}-#{digest}.json"
+    report_name = File.basename(report_name)
+    raise Error, 'o relatório deve ter extensão .json' unless File.extname(report_name) == '.json'
+
+    report = File.join(report_directory(project, create: options[:apply]), report_name)
+    raise Error, 'o relatório coincide com uma entrada' if input_names.any? { |name| inside_project(project, name) == report }
+
     if options[:apply]
+      ensure_report_ignored(project)
       reused = dispatch(report, metadata, policy, inputs, model, options[:timeout]) do
         if read_inputs(project, input_names) != inputs
           raise Error, 'os arquivos de entrada mudaram durante a revisão'
@@ -96,6 +101,46 @@ module ReviewDispatch
     puts JSON.generate('status' => 'manual_required', 'handoff' => options[:handoff],
                        'reason' => "falha local de arquivo ou executável (#{e.class})")
     2
+  end
+
+  def self.report_directory(project, create:)
+    REPORT_DIRECTORY.reduce(project) do |parent, component|
+      path = File.join(parent, component)
+      if create
+        begin
+          Dir.mkdir(path, 0o700)
+        rescue Errno::EEXIST
+          # A pasta pode já existir ou ter sido criada por outro despacho.
+        end
+      end
+      stat = begin
+        File.lstat(path)
+      rescue Errno::ENOENT
+        raise if create
+      end
+      raise Error, 'destino de parecer inclui link simbólico ou arquivo' if stat && !stat.directory?
+
+      path
+    end
+  end
+
+  def self.ensure_report_ignored(project)
+    path = File.join(project, '.gitignore')
+    flags = File::RDWR | File::CREAT | File::APPEND | File::NOFOLLOW | File::NONBLOCK
+    File.open(path, flags, 0o644) do |file|
+      raise Error, '.gitignore precisa ser um arquivo regular' unless file.stat.file?
+      raise Error, 'não foi possível bloquear o .gitignore' unless file.flock(File::LOCK_EX)
+
+      file.binmode
+      contents = file.read
+      return if contents.each_line.any? { |line| line.chomp == REPORT_IGNORE_RULE }
+
+      newline = contents[/\r?\n/] || "\n"
+      separator = contents.empty? || contents.end_with?("\n") ? '' : newline
+      file.write("#{separator}#{REPORT_IGNORE_RULE}#{newline}")
+    end
+  rescue SystemCallError, IOError => e
+    raise Error, "não foi possível registrar o destino dos pareceres no .gitignore (#{e.class})"
   end
 
   def self.inside_project(project, name)

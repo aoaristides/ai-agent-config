@@ -59,12 +59,16 @@ class IntegrationTest < Minitest::Test
       assert status.success?, plan
       assert_equal 'planned', JSON.parse(plan).fetch('status')
       refute File.exist?(File.join(project, 'calls'))
+      refute File.exist?(File.join(project, '.review'))
+      refute File.exist?(File.join(project, '.gitignore'))
 
       output, status = Open3.capture2e(env, *args, *extra, '--apply', chdir: project)
       assert status.success?, output
       result = JSON.parse(output)
       assert_equal 'review_received', result.fetch('status')
       refute result.fetch('reused')
+      assert_equal JSON.parse(plan).fetch('report'), result.fetch('report')
+      assert_equal File.join(File.realpath(project), '.review', 'pareceres'), File.dirname(result.fetch('report'))
       report = JSON.parse(File.read(result.fetch('report')))
       assert_equal reviewer, report.dig('metadata', 'reviewer')
       assert_equal result.fetch('artifact_sha256'), report.dig('review', 'artifact_sha256')
@@ -74,7 +78,30 @@ class IntegrationTest < Minitest::Test
       assert status.success?, repeated
       assert JSON.parse(repeated).fetch('reused')
       assert_equal 1, File.readlines(File.join(project, 'calls')).size
+      assert_equal "/.review/pareceres/\n", File.read(File.join(project, '.gitignore'))
     end
+  end
+
+  def test_review_dispatch_preserves_existing_gitignore_and_ignores_only_reports
+    project, env, args = review_fixture('claude', 'codex', 'code review', 'code-reviewer')
+    gitignore = File.join(project, '.gitignore')
+    File.binwrite(gitignore, "# Regras locais\r\n*.tmp")
+    output, status = Open3.capture2e('git', 'init', '-q', '--template=', chdir: project)
+    assert status.success?, output
+
+    output, status = Open3.capture2e(env, *args, '--apply', chdir: project)
+    assert status.success?, output
+    report = JSON.parse(output).fetch('report')
+    expected = "# Regras locais\r\n*.tmp\r\n/.review/pareceres/\r\n"
+    assert_equal expected, File.binread(gitignore)
+    output, status = Open3.capture2e('git', 'check-ignore', report, chdir: project)
+    assert status.success?, output
+    _, status = Open3.capture2e('git', 'check-ignore', '.review/handoff.md', chdir: project)
+    assert_equal 1, status.exitstatus
+
+    output, status = Open3.capture2e(env, *args, '--apply', chdir: project)
+    assert status.success?, output
+    assert_equal expected, File.binread(gitignore)
   end
 
   def test_review_dispatch_blocks_wrong_route_and_stale_inputs_before_launch
@@ -106,23 +133,57 @@ class IntegrationTest < Minitest::Test
       assert_equal 'manual_required', fallback.fetch('status')
       assert_equal 'handoff.md', fallback.fetch('handoff')
       assert_match reason, fallback.fetch('reason')
-      refute File.exist?(File.join(project, 'parecer.json'))
+      assert_empty Dir.glob(File.join(project, '.review', 'pareceres', '*.json'))
     end
   end
 
   def test_review_dispatch_handles_empty_files_without_starting_another_review
     project, env, args = review_fixture('codex', 'claude', 'code review', 'code-reviewer')
-    File.write(File.join(project, 'parecer.json'), '')
+    report_dir = File.join(project, '.review', 'pareceres')
+    FileUtils.mkdir_p(report_dir)
+    report = File.join(report_dir, 'parecer.json')
+    File.write(report, '')
+    args += %w[--report diretorio-antigo/parecer.json]
     result, status = Open3.capture2e(env, *args, '--apply', chdir: project)
     refute status.success?
     assert_match(/resposta ausente/, JSON.parse(result).fetch('reason'))
-    assert_empty File.read(File.join(project, 'parecer.json'))
+    assert_empty File.read(report)
 
     File.write(File.join(project, 'contract.md'), '')
     result, status = Open3.capture2e(env, *args, '--apply', chdir: project)
     refute status.success?
     assert_match(/entrada do handoff está vazia/, JSON.parse(result).fetch('reason'))
     refute File.exist?(File.join(project, 'calls'))
+  end
+
+  def test_review_dispatch_preserves_reports_when_the_artifact_changes
+    project, env, args = review_fixture('claude', 'codex', 'code review', 'code-reviewer')
+    output, status = Open3.capture2e(env, *args, '--apply', chdir: project)
+    assert status.success?, output
+    original = JSON.parse(output).fetch('report')
+    original_contents = File.read(original)
+
+    diff = File.join(project, 'change.diff')
+    File.write(diff, 'versão corrigida')
+    args[args.index('--sha256') + 1] = Digest::SHA256.file(diff).hexdigest
+    output, status = Open3.capture2e(env, *args, '--apply', chdir: project)
+    assert status.success?, output
+    updated = JSON.parse(output).fetch('report')
+    refute_equal original, updated
+    assert_equal File.dirname(original), File.dirname(updated)
+    assert_equal original_contents, File.read(original)
+    assert File.file?(updated)
+  end
+
+  def test_review_dispatch_rejects_a_symlink_in_the_report_directory
+    project, env, args = review_fixture('claude', 'codex', 'code review', 'code-reviewer')
+    outside = Dir.mktmpdir('review-outside-', @temp)
+    File.symlink(outside, File.join(project, '.review'))
+    output, status = Open3.capture2e(env, *args, '--apply', chdir: project)
+    refute status.success?
+    assert_match(/link simbólico/, JSON.parse(output).fetch('reason'))
+    refute File.exist?(File.join(project, 'calls'))
+    assert_empty Dir.children(outside)
   end
 
   def review_fixture(author, reviewer, stage, owner)
@@ -196,8 +257,7 @@ class IntegrationTest < Minitest::Test
     File.write(File.join(project, 'contract.md'), 'contrato sintético')
     env = { 'PATH' => [bin, ENV.fetch('PATH')].join(File::PATH_SEPARATOR), 'REVIEW_TEST_PROJECT' => project }
     args = ['ruby', File.join(@root, 'scripts/dispatch-review.rb'), '--handoff', 'handoff.md', '--artifact',
-            'change.diff', '--sha256', Digest::SHA256.file(diff).hexdigest, '--evidence', 'contract.md',
-            '--report', 'parecer.json']
+            'change.diff', '--sha256', Digest::SHA256.file(diff).hexdigest, '--evidence', 'contract.md']
     [project, env, args]
   end
 

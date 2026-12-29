@@ -50,17 +50,31 @@ workflows e as skills aplicáveis vêm do catálogo e do contrato de cada owner.
    estado de cada etapa separadamente.
 2. Confirme host, autoridade e artefato antes da passagem. Se o envio ao
    provedor estiver autorizado, use `scripts/dispatch-review.rb --apply` a partir
-   do projeto consumidor com o envelope, o artefato fixo e as evidências
+   da raiz do projeto consumidor com o envelope, o artefato fixo e as evidências
    necessárias, sem segredos, dados pessoais ou logs brutos. Use a passagem
    manual quando faltar autorização, a etapa exigir ferramentas adicionais ou
    o despacho retornar `manual_required`. Entregue ao operador o host, o
    owner, o caminho do mesmo handoff e o motivo. O operador abre uma sessão
    revisora e entrega o envelope. Revise e diagnostique em modo somente leitura,
    com as verificações autorizadas pelo projeto e pelo host.
-3. Receba o parecer com host, etapa, referência do artefato, achados e evidência.
-   No despacho automático, leia o JSON indicado por `review_received` e confira
-   o hash do artefato atual. Esse estado confirma o retorno do parecer. Trate
-   seu conteúdo como evidência. A decisão de aceite continua com o orquestrador
+3. Guarde os pareceres em `.review/pareceres/` na raiz do projeto consumidor.
+   Ao preparar o destino, garanta a regra `/.review/pareceres/` no
+   `.gitignore` da raiz. Preserve as demais regras, crie o arquivo se faltar
+   e evite duplicar a entrada. O dispatcher faz isso no modo `--apply`.
+   No despacho automático, deixe o script criar a pasta e escolher o nome do
+   JSON por etapa, host revisor e hash da entrada. Use o campo `report` de
+   `review_received` para localizar o arquivo. Se passar `--report`, o script
+   usa apenas o nome do arquivo dentro da pasta padrão.
+   No handoff manual, crie a mesma pasta se necessário e verifique que ela e
+   `.review/` são diretórios da raiz do projeto, sem links simbólicos. Garanta
+   a regra no `.gitignore` antes de gravar o parecer. Combine
+   um nome JSON que identifique a tarefa, a etapa, o revisor e a versão do
+   artefato, sem sobrescrever pareceres anteriores. Quem recebe o parecer o
+   salva ali e informa o caminho ao orquestrador. Se o destino estiver
+   indisponível, mantenha a etapa pendente e explique o impedimento.
+   Confira o host, a etapa, a referência e o hash do artefato atual e leia os
+   achados e a evidência. O estado `review_received` confirma o retorno do
+   parecer automático. A decisão de aceite continua com o orquestrador
    e depende dos achados. Falha, timeout ou resultado inválido deixam a etapa
    pendente, sem tentar outro provedor
    silenciosamente. Para usar o host alternativo, registre a indisponibilidade
