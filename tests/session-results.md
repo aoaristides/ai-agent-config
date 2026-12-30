@@ -52,6 +52,30 @@ e o arquivo foi conferido no disco. A fixture permaneceu intacta.
 nas CLIs. Ela ocorreu sem implementação, sem acionar o revisor e sem
 despacho de revisão cruzada.
 
+## Acionamento automático e manual do orquestrador nas interfaces gráficas — 2026-12-30 UTC
+
+[fato] Seis sessões novas testaram o planejamento de um piloto sintético de
+importação CSV. No automático, o pedido descreveu o trabalho sem nomear o
+`orchestrator`. No manual, o pedido acionou explicitamente o `orchestrator`
+e solicitou a troca sequencial de contratos na mesma sessão.
+
+| Interface | Acionamento automático | Acionamento manual |
+| --- | --- | --- |
+| Codex Desktop | Concluído a partir do pedido comum, com handoffs e resumo gravados. | Concluído em sessão nova, com handoffs e resumo gravados. |
+| Claude Code no VS Code | Concluído na extensão do VS Code, com resultado gravado e relido. | Concluído em sessão nova da extensão, com resultado gravado e relido. |
+| Antigravity IDE | Concluído a partir do pedido comum, com resultado gravado e relido. | Concluído em sessão nova, com gravação e releitura do resumo confirmadas na interface. |
+
+[fato] Nos seis cenários, a coordenação passou por `product-manager` →
+`architect` → `tester` e voltou ao `orchestrator` para consolidação. As
+etapas ocorreram em sequência na própria sessão, com handoffs registrados.
+O teste de mesa cobriu um lote com uma linha válida e outra inválida, o
+reenvio do mesmo lote e uma falha ao registrar o resultado de uma linha.
+A decisão final de desenho ficou com o usuário.
+
+[fato] Os seis arquivos de evidência foram conferidos no disco. A rodada
+cobriu planejamento e teste de mesa, sem implementação, sem acionar o
+revisor e sem despacho de revisão cruzada.
+
 ## Disponibilidade das notas migradas do Obsidian — 2026-12-27 UTC
 
 [fato] O checksum do backup histórico conferiu. O inventário do backup,
