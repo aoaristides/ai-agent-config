@@ -661,6 +661,32 @@ Git e os hashes dos diffs automáticos. Os estados de aceite nos chats e
 o reuso de um mesmo despacho não foram revalidados. Nenhum commit, push
 ou gravação no ai-memory fez parte da conferência.
 
+## Conferência de aceite e reuso dos pareceres — 2026-12-30 UTC
+
+[fato] A conferência retomou as três pastas de despacho automático e as três
+pastas de handoff manual da rodada anterior. Os históricos locais do Codex
+Desktop e do Claude Code no VS Code foram lidos para verificar o estado
+registrado nas conversas de origem.
+
+| Interface de origem | Despacho automático | Handoff manual |
+| --- | --- | --- |
+| Codex Desktop | O chat registrou `review_received`, sem achados bloqueantes, e `reused: true` na repetição. | O chat registrou o aceite após conferir o parecer com o envelope e o diff. |
+| Claude Code no VS Code | O chat registrou a revisão concluída sem achados no parecer final e `reused: true` na repetição. | O último estado no chat ficou pendente. O JSON foi corrigido no disco, mas não há registro de reprocessamento nem da decisão sobre o tratamento de tabs e quebras de linha. |
+| Antigravity IDE | O parecer estava salvo e o despachante retornou `reused: true` na cópia descartável. | O JSON registra `approved`. O aceite na conversa de origem não foi confirmado porque o serviço de automação gráfica estava indisponível. |
+
+[fato] Em uma nova cópia descartável de cada pasta automática, o despachante
+retornou `reused: true` para o parecer atual ao repetir o envelope, o diff e
+as evidências usadas no envio, quando presentes. Os clientes revisores
+foram substituídos por comandos que falhariam se acionados, e a conferência
+confirmou que o JSON existente continuou idêntico. No VS Code, o parecer
+histórico corresponde a um envelope
+anterior e ficou fora da confirmação de reuso.
+
+[fato] No Antigravity, a evidência de reuso veio da execução local do
+despachante. O recebimento e o aceite nas conversas dessa interface ficaram
+sem verificação. Nenhum commit, push ou gravação no ai-memory fez parte
+da conferência.
+
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
 [fato] `scripts/dispatch-review.rb` foi executado com handoffs e diffs fixos em
