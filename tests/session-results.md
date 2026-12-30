@@ -76,6 +76,24 @@ A decisão final de desenho ficou com o usuário.
 cobriu planejamento e teste de mesa, sem implementação, sem acionar o
 revisor e sem despacho de revisão cruzada.
 
+## Resumo final da validação do orquestrador — 2026-12-30 UTC
+
+[fato] **12 de 12 cenários validados.** O acionamento automático partiu de
+um pedido comum. O manual chamou explicitamente o `orchestrator`.
+
+| Cliente | CLI automática | CLI manual | Interface gráfica automática | Interface gráfica manual |
+| --- | --- | --- | --- | --- |
+| Codex | Validada com três subagentes em sequência. | Validada na mesma sessão. | Codex Desktop validado na mesma sessão. | Codex Desktop validado na mesma sessão. |
+| Claude Code | Validada no reteste, na mesma sessão. | Validada no reteste, na mesma sessão. | Extensão no VS Code validada na mesma sessão. | Extensão no VS Code validada na mesma sessão. |
+| Antigravity | Validada na mesma sessão. | Validada no reteste, com resumo gravado e relido. | Antigravity IDE validado na mesma sessão. | Antigravity IDE validado, com resumo gravado e relido. |
+
+[fato] A validação cobriu o roteamento entre produto, arquitetura e teste
+de mesa, os handoffs e a consolidação das evidências. A decisão final de
+desenho ficou com o usuário. A rodada ocorreu sem acionar o revisor.
+
+[fato] **Nenhuma pendência do orquestrador no escopo testado.** Os retestes
+superaram os timeouts iniciais do Claude Code e do Antigravity CLI.
+
 ## Disponibilidade das notas migradas do Obsidian — 2026-12-27 UTC
 
 [fato] O checksum do backup histórico conferiu. O inventário do backup,
