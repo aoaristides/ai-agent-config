@@ -671,7 +671,7 @@ registrado nas conversas de origem.
 | Interface de origem | Despacho automático | Handoff manual |
 | --- | --- | --- |
 | Codex Desktop | O chat registrou `review_received`, sem achados bloqueantes, e `reused: true` na repetição. | O chat registrou o aceite após conferir o parecer com o envelope e o diff. |
-| Claude Code no VS Code | O chat registrou a revisão concluída sem achados no parecer final e `reused: true` na repetição. | O último estado no chat ficou pendente. O JSON foi corrigido no disco, mas não há registro de reprocessamento nem da decisão sobre o tratamento de tabs e quebras de linha. |
+| Claude Code no VS Code | O chat registrou a revisão concluída sem achados no parecer final e `reused: true` na repetição. | O aceite estava pendente na primeira conferência. O reprocessamento posterior foi concluído no Claude Code pelo terminal, conforme o registro abaixo. |
 | Antigravity IDE | O parecer estava salvo e o despachante retornou `reused: true` na cópia descartável. | O JSON registra `approved`. O aceite na conversa de origem não foi confirmado porque o serviço de automação gráfica estava indisponível. |
 
 [fato] Em uma nova cópia descartável de cada pasta automática, o despachante
@@ -686,6 +686,22 @@ anterior e ficou fora da confirmação de reuso.
 despachante. O recebimento e o aceite nas conversas dessa interface ficaram
 sem verificação. Nenhum commit, push ou gravação no ai-memory fez parte
 da conferência.
+
+### Aceite do parecer manual corrigido no Claude Code pelo terminal
+
+[fato] Em 2026-12-30 UTC, o operador retomou a sessão no terminal e pediu
+o reprocessamento de
+`.review/pareceres/normalize-slug-code-review-v1-codex.json`. Confirmou que
+tabulações e quebras de linha devem continuar funcionando como separadores.
+Essa decisão resolveu a única dúvida do parecer sobre o comportamento da
+função `normalizeSlug`.
+
+[fato] O histórico local da sessão registrou `Code review v1: aceito`. O
+Claude Code confirmou que o JSON corrigido era válido, vinculado ao diff
+original pelo SHA-256 `5e5829b3…d82411e2` e sem achados bloqueantes. O chat
+também registrou uma nova execução com oito testes aprovados e zero falhas.
+O aceite foi confirmado no histórico do terminal. A conferência foi
+somente leitura, sem commit, push ou gravação no ai-memory.
 
 ## Despacho automatizado de revisão cruzada — 2026-12-27 UTC
 
