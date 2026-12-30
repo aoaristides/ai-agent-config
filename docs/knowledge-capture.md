@@ -8,8 +8,10 @@ local, conferir precedência e evitar dupla ativação, veja
 
 O MCP `ai-memory` do Codex usa o bridge oficial em modo `--no-session-id`.
 Clientes estáticos informam `workspace` e `project` juntos em cada operação de
-projeto. Consulte `.ai-memory.toml` do checkout; neste repositório o escopo é
-`default/ai-agent-config`. As notas do antigo Obsidian estão em
+projeto. Consulte a [`.ai-memory.toml`](../.ai-memory.toml) do checkout. Neste
+repositório, informe `workspace = "default"` e
+`project = "aoaristides-ai-agent-config"`, que formam o escopo
+`default/aoaristides-ai-agent-config`. As notas do antigo Obsidian estão em
 `default/second-brain`, com os caminhos originais (por exemplo,
 `02-decisoes/<nota>.md`). Consulte primeiro o projeto atual com `memory_query`;
 quando faltar contexto pertinente, consulte o legado e use `memory_read_page`

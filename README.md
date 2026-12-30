@@ -125,9 +125,103 @@ Antigravity](docs/orchestration-playbook.md).
 | `security-engineer` | Trust boundaries, ameaças e controles | `reasoning-high` |
 | `performance-engineer` | Baseline, gargalos e avaliação de performance | `reasoning-high` |
 
-`orchestrator` não é um scheduler e não substitui os outros papéis. Ele coordena
-quando a entrega realmente cruza owners; uma tarefa simples continua com um
-único agente.
+## Orquestrador de entrega
+
+O [orquestrador](agents/orchestrator/AGENT.md) roda dentro do host aberto pelo
+operador. Usa o [catálogo](agents/catalog.yml) para atribuir cada etapa a um
+responsável e o [workflow de entrega](workflows/delivery-orchestration.md)
+para acompanhar dependências, handoffs e critérios de aceite.
+
+```mermaid
+flowchart TD
+    Pedido["Pedido, escopo e critérios de aceite"] --> Rota["Escolher o responsável pelo catálogo"]
+    Rota --> Execucao["Executar a etapa com o contrato e o contexto do responsável"]
+    Execucao --> Handoff{"É preciso trocar de responsável?"}
+    Handoff -->|Sim| Envelope["Preparar handoff verificável"]
+    Envelope -->|Pronto| Rota
+    Envelope -->|Falta contexto ou autoridade| Pendente["Manter a etapa bloqueada e informar o motivo"]
+    Handoff -->|Não| Evidencia{"Critérios atendidos e evidências suficientes?"}
+    Evidencia -->|Sim| Aceite["Consolidar o resultado e registrar o aceite"]
+    Evidencia -->|Não| Pendente
+```
+
+1. **Definição da entrega.** Registra objetivo, escopo, autoridade e critérios
+   de aceite. Quando um único responsável pode concluir uma etapa, ele segue
+   diretamente. O handoff entra quando muda o responsável, inclusive para a
+   revisão independente da implementação.
+2. **Passagem de trabalho.** O [envelope](templates/agent-handoff.md) informa
+   tarefa, escopo, permissões, artefatos, evidências e a ação esperada. Se faltar
+   algo necessário, o orquestrador registra `blocked` e indica o impedimento.
+3. **Aceite.** Confere as evidências e os pareceres obrigatórios da versão
+   atual, encaminha bloqueantes para correção e deixa decisões de escopo ou
+   contrato com o operador. Esse aceite é uma decisão da entrega no host.
+   A proteção de branches e as verificações de CI seguem a política do projeto.
+
+## Revisão cruzada
+
+Cada mudança de código exige uma revisão independente. O host que produziu a
+mudança determina a rota, inclusive quando o orquestrador roda em outro host.
+A [matriz de revisão](workflows/delivery-orchestration.md#revisão-cruzada) cobre
+alternativas e mudanças com mais de um host autor.
+
+| Host autor | Revisor padrão |
+| --- | --- |
+| Codex | Claude Code |
+| Claude Code | Codex |
+| Antigravity | Codex |
+
+| Etapa | Quando acionar |
+| --- | --- |
+| [Code review](workflows/code-review.md) | Toda mudança de código, incluindo testes, migrations e configuração que afete comportamento. |
+| [Architecture review](workflows/architecture-review.md) | A mudança afeta o desenho, como fronteiras, contratos públicos, integrações ou modelo de dados. |
+| [Troubleshooting](workflows/incident-debug.md) | Há uma falha concreta a diagnosticar. Pode começar antes de existir um diff final. |
+
+```mermaid
+flowchart TD
+    Versao["Artefato fixo, SHA-256 e evidências autorizadas"] --> Envelope["Handoff por etapa e seleção do revisor"]
+    Envelope --> Rota{"Despacho automático autorizado e adequado?"}
+    Rota -->|Sim| Despacho["dispatch-review.rb --apply"]
+    Rota -->|Passagem manual permitida| Manual["Operador leva o mesmo handoff a uma sessão revisora"]
+    Rota -->|Sem rota autorizada| Pendente["Revisão pendente"]
+    Despacho -->|review_received| Parecer["JSON em .review/pareceres/"]
+    Despacho -->|manual_required com passagem permitida| Manual
+    Despacho -->|Falha sem passagem permitida| Pendente
+    Manual -->|Parecer devolvido| Parecer
+    Manual -->|Enquanto aguarda retorno| Pendente
+    Parecer --> Confere{"Versão atual, pareceres obrigatórios e bloqueantes resolvidos?"}
+    Confere -->|Sim| Aceite["Orquestrador registra o aceite"]
+    Confere -->|Não| Pendente
+    Pendente -->|Correção altera o artefato| Versao
+```
+
+- **Automático.** Da raiz do projeto consumidor, o orquestrador usa
+  [`dispatch-review.rb`](scripts/dispatch-review.rb) com o envelope, o
+  artefato fixo, o SHA-256 e as evidências sanitizadas. A CLI do revisor
+  abre uma sessão separada para análise estática. A autorização global vem
+  da instalação `--user`, e as regras do projeto, a autenticação e as
+  permissões do host continuam valendo. O host pode pedir aprovação para
+  executar o despacho.
+- **Manual.** Quando o automático falha ou a etapa precisa de investigação
+  adicional, o orquestrador informa o revisor e o caminho do envelope. Se o
+  compartilhamento estiver autorizado, o operador leva o envelope e o artefato
+  fixo a uma sessão revisora independente. O parecer volta ao orquestrador,
+  que confere tarefa, etapa, revisor e hash do artefato antes de decidir o
+  aceite.
+- **Pareceres.** As duas rotas guardam o JSON em `.review/pareceres/`, na raiz
+  do projeto, com a entrada `/.review/pareceres/` no `.gitignore`. O script
+  cria a pasta e adiciona a regra sem duplicá-la no despacho automático. Na
+  rota manual, quem recebe o parecer prepara o mesmo destino e informa o
+  caminho ao orquestrador.
+- **Retorno e reuso.** `review_received` indica que o automático recebeu um
+  parecer e o campo `report` indica o caminho do JSON. O aceite depende dos
+  achados e das etapas obrigatórias. O retorno `reused: true` indica reuso do
+  parecer para as mesmas entradas, incluindo envelope, artefato, evidências,
+  modelo e políticas. Se uma correção alterar o diff, revise a nova versão.
+
+Para comandos e exemplos de uso, consulte o
+[playbook de orquestração](docs/orchestration-playbook.md#fazer-uma-revisão-cruzada).
+Os resultados e limites dos cenários validados estão no
+[registro de sessões](tests/session-results.md).
 
 ## Model routing agnóstico
 
@@ -457,18 +551,50 @@ arquivo que já tenha sido versionado anteriormente.
 
 ## Segundo cérebro
 
-Este repositório guarda o contexto **portátil e versionado** dos agents:
-comportamento, perfil técnico, conhecimento curado, templates e trilhas de
-aprendizado. O segundo cérebro persistente usa um backend selecionável.
+O Git guarda regras portáteis, skills, templates e conhecimento curado. O
+segundo cérebro dá aos agentes acesso a notas duráveis de projeto, como
+decisões confirmadas e aprendizados que o usuário pediu para guardar. O
+backend padrão é **ai-memory**.
 
-O backend persistente padrão é `ai-memory`. O modo local usa o cofre Obsidian
-existente somente para notas duráveis pedidas explicitamente; os scripts de
-captura de conversas continuam bloqueados. Se o modo local for selecionado
-enquanto qualquer integração `ai-memory` dos três hosts ainda estiver registrada,
-`ai-memory` prevalece e o cofre fica inativo. Consulte o
-[guia de seleção e ativação](docs/persistent-memory.md). As 189 notas compatíveis
-do Obsidian foram importadas para `default/second-brain`, preservando caminhos
-e links internos; o cofre original permanece preservado.
+```mermaid
+flowchart TD
+    Host["Codex, Claude Code ou Antigravity"] --> Resolver["Resolver o backend a partir da raiz do projeto"]
+    Config["config/persistent-memory.yml"] --> Resolver
+    Registros["Registros MCP e hooks conhecidos dos três hosts"] --> Resolver
+    Resolver -->|"ai-memory efetivo"| MCP["Cliente MCP"]
+    Escopo[".ai-memory.toml define workspace e project"] --> MCP
+    MCP --> Bridge["Bridge oficial MCP<br/>Antigravity usa shim de compatibilidade"]
+    Bridge --> Servidor["Servidor local ai-memory"]
+    Servidor --> Projeto["Notas do projeto atual"]
+    Servidor --> Legado["Notas migradas em default/second-brain"]
+    Resolver -->|"Modo local efetivo"| Obsidian["Cofre Obsidian local"]
+```
+
+1. **Seleção do backend.** O [resolver](scripts/resolve-memory.rb) lê
+   [`config/persistent-memory.yml`](config/persistent-memory.yml) e verifica as
+   integrações conhecidas dos três hosts. Se o modo `local` for escolhido
+   enquanto houver registro de MCP ou hooks do ai-memory, o backend efetivo
+   continua sendo ai-memory. O cofre local entra em uso quando o modo
+   `local` estiver efetivo.
+2. **Integração e escopo.** No modo ai-memory, os clientes MCP acessam o
+   servidor local pelo bridge. O Antigravity usa um
+   [shim de compatibilidade](scripts/antigravity-mcp-compat.js) à frente do
+   bridge. O arquivo [`.ai-memory.toml`](.ai-memory.toml) define o escopo MCP
+   do checkout, que neste repositório é `default/aoaristides-ai-agent-config`.
+   Os clientes MCP estáticos informam `workspace` e `project` juntos.
+3. **Leitura e escrita.** Consulte o projeto com `memory_query` e leia a nota
+   necessária com `memory_read_page`. Use o escopo histórico
+   `default/second-brain` quando ele for pertinente. Escreva fatos duráveis
+   com `memory_write_page` só a pedido explícito do usuário, usando controle
+   de versão. Os pareceres e diffs de revisão ficam no projeto consumidor.
+4. **Cofre histórico.** As 189 notas compatíveis do Obsidian foram importadas
+   para `default/second-brain`, preservando caminhos e links internos. O
+   cofre original permanece preservado.
+
+Consulte o [guia de seleção do backend](docs/persistent-memory.md) para
+alternar entre ai-memory e cofre local e o
+[guia de operação do ai-memory](docs/knowledge-capture.md) para escopos,
+bridge, shim e manutenção do serviço.
 
 ## Árvore do repositório
 

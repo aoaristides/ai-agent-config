@@ -126,7 +126,7 @@ alternativas e a triagem das etapas estão no
 
 ### Despachar e receber o parecer
 
-Execute no projeto consumidor, com a CLI do revisor instalada e autenticada.
+Execute na raiz do projeto consumidor, com a CLI do revisor instalada e autenticada.
 Use somente artefatos e evidências autorizados para o provedor indicado no
 envelope. O revisor automático recebe a cópia do handoff e desses arquivos e
 faz análise estática em uma sessão separada. Para investigação que precise de
@@ -134,22 +134,30 @@ arquivos adicionais, ferramentas ou reprodução, use a passagem manual.
 
 Para uma entrega com `review/handoff.md`, `review/change.diff` e
 `review/contract.md`, use o formato automático descrito no template. O hash
-deve vir do snapshot registrado no handoff. O diretório de saída deve existir.
+deve vir do snapshot registrado no handoff.
 
 ```bash
 ruby ~/ai-agent-config/scripts/dispatch-review.rb \
   --handoff review/handoff.md \
   --artifact review/change.diff --sha256 "$REVIEW_ARTIFACT_SHA256" \
-  --evidence review/contract.md --report review/parecer.json
+  --evidence review/contract.md
 ```
 
 Sem `--apply`, o comando valida o handoff e imprime a rota sem chamar o
 provedor. Acrescente `--apply` quando a passagem estiver autorizada. Repita
 `--evidence` para outros arquivos de texto em escopo. Os arquivos juntos têm
 limite de 256 KiB. `--timeout` ajusta o limite operacional, em segundos, com
-padrão de 180. O script devolve `review_received` com o caminho do JSON e
-reutiliza o parecer se envelope, artefato, evidências, modelo e políticas
-coincidirem. Use um novo destino para outra revisão.
+padrão de 180.
+
+Com `--apply`, o script cria `.review/pareceres/` e adiciona a regra
+`/.review/pareceres/` ao `.gitignore` da raiz se ela ainda não existir,
+preservando as entradas existentes. O nome padrão combina etapa, revisor
+e hash da entrada.
+`--report` é opcional e personaliza apenas o nome do JSON dentro dessa pasta.
+O script devolve `review_received` com o caminho no campo `report` e
+sinaliza `reused: true` se envelope, artefato, evidências, modelo e políticas
+coincidirem. Para uma nova versão do artefato, o nome padrão preserva o
+parecer anterior em outro arquivo.
 
 Se houver falha, o comando devolve `manual_required`, o caminho do handoff e
 um motivo, sem publicar um parecer novo. Para uma alternativa autorizada,
@@ -177,9 +185,13 @@ reconciliado antes da conclusão.
 3. Passe o caminho do envelope à sessão revisora. Exemplo: “Retome o handoff
    em `<caminho>`. Execute a etapa indicada e devolva o parecer com a versão
    analisada e as evidências.”
-4. Leve o parecer ao orquestrador. Se houver correção, passe o handoff
-   atualizado de volta ao revisor. Enquanto faltar um parecer obrigatório
-   ou houver bloqueante, a revisão fica pendente.
+4. Salve o parecer em `.review/pareceres/` na raiz do projeto e informe o
+   caminho ao orquestrador. Crie o diretório se faltar e garanta a regra
+   `/.review/pareceres/` no `.gitignore` da raiz sem duplicá-la. Use um nome
+   que identifique tarefa, etapa, revisor e versão. O orquestrador confere o
+   parecer contra o envelope e o hash do artefato atual. Se houver correção,
+   passe o handoff atualizado de volta ao revisor. Enquanto faltar um parecer
+   obrigatório ou houver bloqueante, a revisão fica pendente.
 
 ## Exemplo de ponta a ponta
 
