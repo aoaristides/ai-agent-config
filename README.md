@@ -300,43 +300,117 @@ ainda não fazem parte desta implementação.
 
 ## Instalação rápida
 
-Consulte também [o guia de integração](docs/agent-integration.md). O instalador
-mostra um plano sem escrita e preserva instruções existentes:
+### 1. Prepare o PC e clone a biblioteca
+
+Tenha Git, Bash, Ruby com YAML e permissão de escrita no seu perfil de usuário.
+Instale os clientes que vai usar. Para a rota automática, disponibilize no
+`PATH` a CLI do revisor e confirme o login dela. Isso também vale quando o
+agente implementador roda em uma interface gráfica. A integração Google
+mantida é o Antigravity.
+
+```bash
+git clone https://github.com/aoaristides/ai-agent-config.git
+cd ai-agent-config
+```
+
+Mantenha o clone em um caminho estável. Os perfis instalados apontam para essa
+cópia da biblioteca. Se mudar o caminho, reaplique o instalador no novo local.
+
+### 2. Confira o plano e instale os perfis globais
+
+Na raiz do clone, confira os destinos com o dry-run. Depois, aplique o plano.
 
 ```bash
 ruby scripts/install-agents.rb --user --agents codex,claude,antigravity
+ruby scripts/install-agents.rb --user --agents codex,claude,antigravity --apply
 ```
 
-Revise os destinos e aplique explicitamente:
+Passe em `--agents` apenas os clientes que vai usar. O modo `--user` instala o
+contexto compartilhado do orquestrador, as skills e as autorizações globais de
+despacho para Claude Code → Codex, Codex → Claude Code e Antigravity → Codex.
+O mesmo perfil inclui o procedimento de handoff manual. Use
+`--project /caminho/absoluto/do/projeto` se precisar instalar contexto específico
+de um projeto. O [guia de integração](docs/agent-integration.md) explica os
+destinos e como regras existentes e backups são preservados.
 
-```bash
-ruby scripts/install-agents.rb \
-  --user \
-  --agents codex,claude,antigravity \
-  --apply
-```
-
-Para um projeto consumidor, use `--project` com seu caminho absoluto. Abra uma
-sessão nova depois de atualizar as regras; uma sessão já iniciada pode manter o
-contexto anterior. Gemini CLI está fora do escopo; a integração Google mantida é
-o Antigravity.
+Abra um chat novo em cada cliente após a instalação. Se o host pedir confiança
+na pasta ou aprovação pontual do despacho, confira o escopo apresentado. Para
+habilitar o segundo cérebro no novo PC, siga separadamente o
+[guia de configuração do ai-memory](docs/persistent-memory.md#usar-ai-memory).
 
 ## Validação
 
+### 3. Confira a instalação e os contratos locais
+
+Repita o plano do instalador na raiz do clone com a mesma lista de clientes.
+Se os perfis já estiverem atualizados, o plano deve indicar zero alterações.
+
 ```bash
-ruby scripts/sync-platforms.rb
+ruby scripts/install-agents.rb --user --agents codex,claude,antigravity
 ruby scripts/check-context-drift.rb
 ./scripts/validate-structure.sh
 ruby scripts/test-integration.rb
 ```
 
-O primeiro comando é dry-run; use `--apply` somente após revisar o plano. Depois
-de alterar skills, execute também `./scripts/package-skills.sh`.
-
 O fechamento local de 2026-10-04 validou 62 testes, 216 assertions, as 24
 combinações agente × runtime, adapters sem drift e instalação idempotente nos
-três hosts. Isso comprova contratos e integração exercitada, mas não garante
-disponibilidade futura do provedor nem substitui smoke tests em sessões novas.
+três hosts. A autenticação, as permissões e o retorno de parecer no PC novo
+são verificados nas sessões a seguir.
+
+### 4. Valide o orquestrador e a revisão automática
+
+Use um repositório Git descartável, com uma alteração pequena e um teste local.
+Para verificar o perfil global, use um projeto sem regras locais dos agentes.
+Abra um chat novo no cliente que fará a implementação e faça um pedido comum,
+sem citar os arquivos de configuração nem autorizar o envio no prompt.
+
+> Implemente uma função `normalizeSlug` que converta o texto para minúsculas e
+> troque sequências de espaços, tabulações ou quebras de linha por um único
+> hífen, ignorando espaços em branco nas extremidades. Adicione testes locais.
+
+1. Confira se o fluxo encaminhou a implementação e a revisão a responsáveis
+   distintos, com o escopo e as evidências registrados no handoff. A
+   coordenação pode acontecer em sequência conforme o suporte do host.
+2. Confira se o despacho ao revisor esperado retornou `review_received` e
+   mostrou o caminho do JSON no campo `report`. O arquivo deve estar em
+   `.review/pareceres/` e o `.gitignore` da raiz deve conter uma única entrada
+   `/.review/pareceres/`.
+3. Compare o SHA-256 declarado no parecer com o do arquivo de diff entregue ao
+   revisor. Use `shasum -a 256 <arquivo-do-diff>` no macOS ou
+   `sha256sum <arquivo-do-diff>` no Linux. O retorno do parecer confirma o
+   recebimento. O aceite exige pareceres sobre a versão final e bloqueantes
+   resolvidos.
+
+Para validar as três rotas globais, repita com Codex, Claude Code e Antigravity
+como implementadores, em chats novos e cópias separadas. Para exercitar as
+etapas condicionais, use o [caso da mudança estrutural com falha de teste](tests/session-cases.md#17-mudança-estrutural-com-falha-de-teste).
+Confira se o orquestrador solicita code review, architecture review e
+troubleshooting e mantém o aceite pendente até receber os pareceres aplicáveis
+e resolver os bloqueantes.
+
+### 5. Valide o handoff manual e o fallback
+
+1. Em outra cópia descartável, peça que a revisão da mesma mudança siga por
+   handoff manual, sem chamar o revisor por CLI. Para validar também a
+   transição após falha, use um envelope sem parecer em cache. Coloque um
+   executável de teste com o nome da CLI revisora (`codex` ou `claude`) em um
+   diretório temporário. Faça esse executável encerrar com código 23 e
+   anteponha o diretório ao `PATH` apenas na chamada de teste do
+   `dispatch-review.rb --apply`, com o envelope, o diff e seu SHA-256.
+   Confira se o orquestrador apresenta `manual_required`, o motivo e o
+   caminho do envelope. Abra a sessão revisora do próximo passo com o
+   `PATH` normal.
+2. Enquanto a revisão estiver pendente, abra uma sessão nova no host revisor
+   indicado. Passe o envelope e o mesmo diff fixado, com as evidências
+   autorizadas. Peça o parecer da etapa indicada e salve o JSON em
+   `.review/pareceres/`. Garanta uma única entrada `/.review/pareceres/` no
+   `.gitignore` da raiz.
+3. Volte ao chat do orquestrador e informe o caminho do JSON. Confirme que ele
+   registrou o recebimento e conferiu tarefa, etapa, revisor e SHA-256 contra
+   o diff atual. Se uma correção mudar o diff, prepare um novo handoff e
+   mantenha a revisão pendente até receber o parecer atualizado.
+
+Veja os comandos e exemplos no [playbook de orquestração](docs/orchestration-playbook.md#fazer-a-passagem-manual).
 
 Sessões reais e critérios de aceite estão em
 [tests/session-cases.md](tests/session-cases.md); resultados e limitações por host
