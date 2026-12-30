@@ -625,20 +625,21 @@ restaurados e conferidos byte a byte. As pastas descartáveis das rodadas
 anteriores foram repostas. Nenhum commit, push ou gravação no ai-memory
 fez parte da validação.
 
-## Armazenamento dos pareceres nas interfaces gráficas — 2026-12-29 UTC
+## Armazenamento dos pareceres em seis pastas de teste pelo terminal — 2026-12-29 UTC
 
-[fato] O operador executou o despacho automático em três cópias descartáveis
-da fixture de normalização de slugs e refez o handoff manual em três cópias
-novas. Cada cópia começou apenas com `*.tmp` no `.gitignore` e sem a pasta
+[fato] O operador executou pelo terminal o despacho automático em três cópias
+descartáveis da fixture de normalização de slugs e refez o handoff manual
+em três cópias novas, uma por agente em cada rota. Cada cópia começou
+apenas com `*.tmp` no `.gitignore` e sem a pasta
 `.review/`. As raízes foram `/private/tmp/review-gui.Aln1Fq6c` para o
 despacho automático e `/private/tmp/review-gui-manual.xXVYfGvZ` para o
 handoff manual.
 
-| Interface de origem | Revisor | Pareceres automáticos | Pareceres manuais |
+| Agente de origem | Revisor | Pareceres automáticos | Pareceres manuais |
 | --- | --- | --- | --- |
-| Codex Desktop | Claude Code | 1 | 1 |
-| Claude Code no VS Code | Codex | 2 | 1, com correção de sintaxe JSON |
-| Antigravity IDE | Codex | 1 | 1 |
+| Codex | Claude Code | 1 | 1 |
+| Claude Code | Codex | 2 | 1, com correção de sintaxe JSON |
+| Antigravity | Codex | 1 | 1 |
 
 [fato] Todos os sete pareceres de code review ficaram em
 `.review/pareceres/`. Cada um dos seis arquivos `.gitignore` tinha exatamente
@@ -647,7 +648,7 @@ uma linha `/.review/pareceres/` e preservou a regra `*.tmp`.
 arquivos. Os quatro pareceres automáticos tinham o SHA-256 do respectivo
 diff salvo no projeto.
 
-[fato] O parecer manual do Claude Code no VS Code,
+[fato] O parecer manual do Claude Code,
 `.review/pareceres/normalize-slug-code-review-v1-codex.json`, foi salvo no
 destino correto, mas o parser recusou o JSON na linha 12, coluna 212.
 A correção escapou apenas duas aspas internas de um exemplo, preservando
@@ -655,8 +656,8 @@ o texto do parecer. Após a correção, os sete arquivos foram lidos como
 objetos JSON válidos, e o parecer corrigido continuou ignorado pela regra
 única do projeto.
 
-[fato] A conferência foi feita nos artefatos locais após as rodadas nas
-interfaces. Ela verificou os caminhos, a sintaxe dos arquivos, a regra do
+[fato] A conferência foi feita nos artefatos locais após as rodadas no
+terminal. Ela verificou os caminhos, a sintaxe dos arquivos, a regra do
 Git e os hashes dos diffs automáticos. Os estados de aceite nos chats e
 o reuso de um mesmo despacho não foram revalidados. Nenhum commit, push
 ou gravação no ai-memory fez parte da conferência.
@@ -665,25 +666,25 @@ ou gravação no ai-memory fez parte da conferência.
 
 [fato] A conferência retomou as três pastas de despacho automático e as três
 pastas de handoff manual da rodada anterior. Os históricos locais do Codex
-Desktop e do Claude Code no VS Code foram lidos para verificar o estado
+e do Claude Code foram lidos para verificar o estado
 registrado nas conversas de origem.
 
-| Interface de origem | Despacho automático | Handoff manual |
+| Agente de origem | Despacho automático | Handoff manual |
 | --- | --- | --- |
-| Codex Desktop | O chat registrou `review_received`, sem achados bloqueantes, e `reused: true` na repetição. | O chat registrou o aceite após conferir o parecer com o envelope e o diff. |
-| Claude Code no VS Code | O chat registrou a revisão concluída sem achados no parecer final e `reused: true` na repetição. | O aceite estava pendente na primeira conferência. O reprocessamento posterior foi concluído no Claude Code pelo terminal, conforme o registro abaixo. |
-| Antigravity IDE | O parecer estava salvo e o despachante retornou `reused: true` na cópia descartável. | O JSON registra `approved`. O aceite na conversa de origem não foi confirmado porque o serviço de automação gráfica estava indisponível. |
+| Codex | O chat registrou `review_received`, sem achados bloqueantes, e `reused: true` na repetição. | O chat registrou o aceite após conferir o parecer com o envelope e o diff. |
+| Claude Code | O chat registrou a revisão concluída sem achados no parecer final e `reused: true` na repetição. | O aceite estava pendente na primeira conferência. O reprocessamento posterior foi concluído no Claude Code pelo terminal, conforme o registro abaixo. |
+| Antigravity | O parecer estava salvo e o despachante retornou `reused: true` na cópia descartável. | O JSON registra `approved`. O aceite na conversa de origem ficou sem confirmação. |
 
 [fato] Em uma nova cópia descartável de cada pasta automática, o despachante
 retornou `reused: true` para o parecer atual ao repetir o envelope, o diff e
 as evidências usadas no envio, quando presentes. Os clientes revisores
 foram substituídos por comandos que falhariam se acionados, e a conferência
-confirmou que o JSON existente continuou idêntico. No VS Code, o parecer
-histórico corresponde a um envelope
-anterior e ficou fora da confirmação de reuso.
+confirmou que o JSON existente continuou idêntico. No Claude Code, o parecer
+histórico corresponde a um envelope anterior e ficou fora da confirmação de
+reuso.
 
 [fato] No Antigravity, a evidência de reuso veio da execução local do
-despachante. O recebimento e o aceite nas conversas dessa interface ficaram
+despachante. O recebimento e o aceite nas conversas do Antigravity ficaram
 sem verificação. Nenhum commit, push ou gravação no ai-memory fez parte
 da conferência.
 
