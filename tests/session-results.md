@@ -5,6 +5,53 @@ plataforma de agentes.
 Este arquivo é um registro de aceite técnico; decisões e contexto vivo continuam
 no cofre. Não incluir transcrições, credenciais ou outputs brutos de ferramentas.
 
+## Acionamento automático e manual do orquestrador nas CLIs — 2026-12-30 UTC
+
+[fato] Após atualizar os três perfis globais, o instalador em dry-run indicou
+zero alterações pendentes. As sessões novas usaram cópias de uma fixture
+sintética de planejamento de importação CSV, sem regras locais de agente.
+No cenário automático, o pedido descreveu as etapas sem nomear o
+`orchestrator`. No manual, o pedido acionou explicitamente o `orchestrator`
+e solicitou a execução sequencial dos contratos na mesma sessão.
+
+[fato] O critério de aceite foi coordenar `product-manager` → `architect`
+→ `tester`, registrar os handoffs com os artefatos recebidos por cada
+responsável e consolidar o resultado dos três casos de mesa. Os casos
+cobriram aceitação parcial de um lote, reenvio idêntico sem duplicação e
+falha ao registrar o resultado de uma linha sem tornar o item visível.
+A decisão final de desenho ficou com o usuário.
+
+| Cliente | Acionamento automático | Acionamento manual |
+| --- | --- | --- |
+| Codex | Concluído com três subagentes distintos em sequência, um por etapa. | Concluído com troca de contratos na mesma sessão. |
+| Claude Code | A primeira tentativa expirou. O reteste concluiu em sequência na mesma sessão. | A primeira tentativa expirou. O reteste concluiu em sequência na mesma sessão. |
+| Antigravity CLI | Concluído em sequência, com resumo final gravado. | A primeira tentativa salvou o handoff de retorno e expirou antes do resumo. O reteste concluiu em sequência, com resumo gravado e relido. |
+
+[fato] No reteste do Claude Code, os resultados e os envelopes completos
+ficaram em um único arquivo por cenário. O reteste confirmou o roteamento
+automático e a passagem manual de contratos. A delegação nativa foi
+observada no Codex.
+
+### Timeout e reteste manual do Antigravity CLI
+
+[fato] A primeira sessão manual tinha `--print-timeout 300s`. O Antigravity
+gravou o handoff `tester` → `orchestrator`, mas o limite de cinco minutos
+cancelou a sessão antes de ela solicitar a gravação de
+`evidencias/09-resumo-final.md`. A CLI retornou conteúdo parcial e código
+de saída zero. O log registrou o timeout e o cancelamento, e o arquivo
+estava ausente.
+
+[fato] O reteste abriu uma sessão nova com a mesma fixture, Gemini Carbon
+Low e `--print-timeout 480s`. O pedido concentrou os resultados e handoffs
+em `evidencias/01-etapas-e-handoffs.md` e exigiu gravar e reler o resumo
+antes de encerrar. A sessão concluiu com `SUCCESS` em **3 min 11 s**. A
+gravação e a releitura do resumo foram confirmadas no registro de ferramentas
+e o arquivo foi conferido no disco. A fixture permaneceu intacta.
+
+[fato] Esta rodada cobriu o planejamento, o teste de mesa e a coordenação
+nas CLIs. Ela ocorreu sem implementação, sem acionar o revisor e sem
+despacho de revisão cruzada.
+
 ## Disponibilidade das notas migradas do Obsidian — 2026-12-27 UTC
 
 [fato] O checksum do backup histórico conferiu. O inventário do backup,
