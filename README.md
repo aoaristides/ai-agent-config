@@ -157,6 +157,10 @@ flowchart TD
    contrato com o operador. Esse aceite é uma decisão da entrega no host.
    A proteção de branches e as verificações de CI seguem a política do projeto.
 
+O acionamento automático e manual do orquestrador foi validado nas CLIs e nas
+interfaces gráficas de Codex, Claude Code e Antigravity.
+[Resumo dos 12 cenários validados](tests/session-results.md#resumo-final-da-validação-do-orquestrador--2026-12-30-utc).
+
 ## Revisão cruzada
 
 Cada mudança de código exige uma revisão independente. O host que produziu a
